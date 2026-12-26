@@ -17,7 +17,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<IEnumerable<Produto>> ObterTodosProdutos()
         {
             const string sql =
-                @"SELECT Id, Produto.Nome, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo, PT.Nome as NomeTipo
+                @"SELECT Id, Produto.Nome, NomeEn, DescricaoEn, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo, PT.Nome as NomeTipo
                   FROM Produto
                   INNER JOIN ProdutoTipo AS PT ON PT.Valor = Produto.Tipo
                   ORDER BY Id DESC";
@@ -29,7 +29,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<Produto> ObterProdutoPorId(int id)
         {
             const string sql =
-                @"SELECT Id, Nome, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo
+                @"SELECT Id, Nome, NomeEn, DescricaoEn, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo
                                  FROM Produto
                                  WHERE Id = @id";
 
@@ -40,8 +40,8 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public bool AdicionarProduto(Produto produto)
         {
             const string sql =
-                @"INSERT INTO Produto (Nome, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo) 
-                                 VALUE (@Nome, @Descricao, @Ativo, @ValorPontos, @DataCadastro, @Imagem, @QuantidadeEstoque, @QuantidadeEstoqueBaixo, @Validade, @Tipo)";
+                @"INSERT INTO Produto (Nome, NomeEn, DescricaoEn, Descricao, Ativo, ValorPontos, DataCadastro, Imagem, QuantidadeEstoque, QuantidadeEstoqueBaixo, Validade, Tipo)
+                                 VALUE (@Nome, @NomeEn, @DescricaoEn, @Descricao, @Ativo, @ValorPontos, @DataCadastro, @Imagem, @QuantidadeEstoque, @QuantidadeEstoqueBaixo, @Validade, @Tipo)";
 
             var linhasAfetadas = Execute(sql, produto);
 
@@ -51,7 +51,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public bool AtualizarProduto(Produto produto)
         {
             const string sql = @"UPDATE Produto
-                                 SET Nome = @Nome,
+                                 SET Nome = @Nome, NomeEn = @NomeEn, DescricaoEn = @DescricaoEn,
                                      Descricao = @Descricao,
                                      Ativo = @Ativo,
                                      ValorPontos = @ValorPontos,

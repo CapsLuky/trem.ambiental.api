@@ -1,4 +1,5 @@
-﻿using System;
+using Microsoft.Extensions.Localization;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -24,18 +25,20 @@ namespace API.TrenAmbiental.Domain.Services
         private readonly INotificador _notificador;
         private readonly ILogger<CatalogoService> _logger;
         private readonly ICatalogoRepository _catalogoRepository;
+        private readonly IStringLocalizer<Messages> _text;
         private readonly IEmailService _emailService;
 
         public CatalogoService(
             IOptions<AppSettings> appSettings,
             INotificador notificador,
             ICatalogoRepository catalogoRepository,
-            IEmailService emailService,
+            IStringLocalizer<Messages> text, IEmailService emailService,
             ILogger<CatalogoService> logger)
         {
             _appSettings = appSettings.Value;
             _notificador = notificador;
             _catalogoRepository = catalogoRepository;
+            _text = text;
             _emailService = emailService;
             _logger = logger;
         }
@@ -51,9 +54,8 @@ namespace API.TrenAmbiental.Domain.Services
                 var inserido = _catalogoRepository.AdicionarProduto(produto);
 
                 _notificador.Handle(inserido
-                    ? new Notificacao("Sucesso", $"{produto.Nome} cadastrado.", ETipoNotificacao.success.ToString())
-                    : new Notificacao("Atenção", $"{produto.Nome} não foi cadastrado",
-                        ETipoNotificacao.warning.ToString()));
+                    ? new Notificacao("Sucesso", "{0} cadastrado.", ETipoNotificacao.success.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn))
+                    : new Notificacao("Atenção", "{0} não foi cadastrado", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn)));
 
                 return inserido;
             }
@@ -81,11 +83,9 @@ namespace API.TrenAmbiental.Domain.Services
                 var atualizado = _catalogoRepository.AtualizarProduto(produto);
 
                 if (atualizado)
-                    _notificador.Handle(new Notificacao("Sucesso", $"Produto {produto.Nome} Atualizado",
-                        ETipoNotificacao.success.ToString()));
+                    _notificador.Handle(new Notificacao("Sucesso", "Produto {0} Atualizado", ETipoNotificacao.success.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn)));
                 else
-                    _notificador.Handle(new Notificacao("Atenção", $"Produto {produto.Nome} não foi atualizado",
-                        ETipoNotificacao.warning.ToString()));
+                    _notificador.Handle(new Notificacao("Atenção", "Produto {0} não foi atualizado", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn)));
 
                 return atualizado;
             }
@@ -124,7 +124,7 @@ namespace API.TrenAmbiental.Domain.Services
                 var produtos = await _catalogoRepository.ObterTodosProdutos();
 
                 if (canal == "app")
-                    return produtos.Select(p => (ProdutoViewModel)p).Where(p => p.Ativo)
+                    return produtos.Select(p => ((ProdutoViewModel)p).Localize()).Where(p => p.Ativo)
                         .OrderByDescending(p => p.QuantidadeEstoque).ToList();
 
                 return produtos.Select(produto => (ProdutoViewModel)produto).ToList();
@@ -200,8 +200,7 @@ namespace API.TrenAmbiental.Domain.Services
 
                 if (!produto.Ativo || quantidade <= 0 || !produto.PossuiEstoque(quantidade))
                 {
-                    _notificador.Handle(new Notificacao("", $"{produto.Nome} com estoque insuficiente",
-                        ETipoNotificacao.warning.ToString()));
+                    _notificador.Handle(new Notificacao("", "{0} com estoque insuficiente", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn)));
                     return null;
                 }
 
@@ -210,8 +209,9 @@ namespace API.TrenAmbiental.Domain.Services
                 if (produto.QuantidadeEstoque <= produto.QuantidadeEstoqueBaixo)
                 {
                     var emailEstoqueBaixo = _appSettings.EmailEstoqueBaixo;
-                    var assunto = $"Estoque baixo, {produto.Nome}";
-                    var body = $"O produto {produto.Nome} está com {produto.QuantidadeEstoque} itens no estoque.";
+                    var name = DTO.Messages.Display(produto.Nome, produto.NomeEn);
+                    var assunto = _text["Estoque baixo, {0}", name];
+                    var body = _text["O produto {0} está com {1} itens no estoque.", name, produto.QuantidadeEstoque];
 
                     _emailService.EnviarEmail(emailEstoqueBaixo, assunto, body, "");
                 }

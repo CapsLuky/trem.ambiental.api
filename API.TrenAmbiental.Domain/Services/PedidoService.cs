@@ -208,8 +208,7 @@ namespace API.TrenAmbiental.Domain.Services
                 if (pedido != null && pedido.PedidoItems.Any(item =>
                         item.IdProduto == produtoViewModel.Id && produtoViewModel.QuantidadeEstoque <= item.Quantidade))
                 {
-                    _notificador.Handle(new Notificacao("", $"{produtoViewModel.Nome} com estoque insuficiente",
-                        ETipoNotificacao.warning.ToString()));
+                    _notificador.Handle(new Notificacao("", "{0} com estoque insuficiente", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(produtoViewModel.Nome, produtoViewModel.NomeEn)));
                     return false;
                 }
 
@@ -279,8 +278,7 @@ namespace API.TrenAmbiental.Domain.Services
                 if (pedido.PedidoItems.Any(item =>
                         item.IdProduto == produto.Id && produto.QuantidadeEstoque < item.Quantidade))
                 {
-                    _notificador.Handle(new Notificacao("", $"{produto.Nome} com estoque insuficiente",
-                        ETipoNotificacao.warning.ToString()));
+                    _notificador.Handle(new Notificacao("", "{0} com estoque insuficiente", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(produto.Nome, produto.NomeEn)));
                     return false;
                 }
 
@@ -381,7 +379,7 @@ namespace API.TrenAmbiental.Domain.Services
                     carrinho.Items.Add(new CarrinhoItemViewModel
                     {
                         IdProduto = item.IdProduto,
-                        ProdutoNome = item.ProdutoNome,
+                        ProdutoNome = DTO.Messages.Display(item.ProdutoNome, item.ProdutoNomeEn),
                         Quantidade = item.Quantidade,
                         ValorUnitario = item.ValorUnitario,
                         ValorTotal = item.ValorUnitario * item.Quantidade
@@ -425,7 +423,7 @@ namespace API.TrenAmbiental.Domain.Services
                         carrinho.Items.Add(new CarrinhoItemViewModel
                         {
                             IdProduto = item.IdProduto,
-                            ProdutoNome = item.ProdutoNome,
+                            ProdutoNome = DTO.Messages.Display(item.ProdutoNome, item.ProdutoNomeEn),
                             Quantidade = item.Quantidade,
                             ValorUnitario = item.ValorUnitario,
                             ValorTotal = item.ValorUnitario * item.Quantidade
@@ -476,7 +474,7 @@ namespace API.TrenAmbiental.Domain.Services
                     situacaoPedido.Items.Add(new CarrinhoItemViewModel
                     {
                         IdProduto = item.IdProduto,
-                        ProdutoNome = item.ProdutoNome,
+                        ProdutoNome = DTO.Messages.Display(item.ProdutoNome, item.ProdutoNomeEn),
                         Quantidade = item.Quantidade,
                         ValorUnitario = item.ValorUnitario,
                         ValorTotal = item.ValorUnitario * item.Quantidade
@@ -522,15 +520,13 @@ namespace API.TrenAmbiental.Domain.Services
 
                 _notificador.ApagarNotificacoes();
                 _notificador.Handle(new Notificacao("Finalizado",
-                    $"Encontrados: {listaIdsPedidos.Count()}. Processados {pedidosProcessados}",
-                    ETipoNotificacao.info.ToString()));
+                    "Encontrados: {0}. Processados {1}", ETipoNotificacao.info.ToString(), listaIdsPedidos.Count(), pedidosProcessados));
                 return pedidosProcessados;
             }
             catch (Exception e)
             {
                 _notificador.Handle(new Notificacao("Erro",
-                    $"Problema de processamento. Pedidos expirados encontrados: {listaIdsPedidos.Count()}, pedidos processados {pedidosProcessados}",
-                    ETipoNotificacao.error.ToString()));
+                    "Problema de processamento. Pedidos expirados encontrados: {0}, pedidos processados {1}", ETipoNotificacao.error.ToString(), listaIdsPedidos.Count(), pedidosProcessados));
                 _logger.LogError(
                     $"Erro ao expirar pedidos, ultimo pedido processado, idPedido: {idPedidoAtual}, qtd processados: {pedidosProcessados} {e.Message}",
                     e);

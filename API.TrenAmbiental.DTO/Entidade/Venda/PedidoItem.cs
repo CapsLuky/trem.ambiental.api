@@ -9,6 +9,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
         public int Id { get; }
         public int IdPedido { get; private set; }
         public int IdProduto { get; private set; }
+        public string ProdutoNomeEn { get; private set; }
         public string ProdutoNome { get; private set; }
         public int Quantidade { get; private set; }
         public int ValorUnitario { get; private set; }
@@ -61,6 +62,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
             {
                 IdProduto = produtoViewModel.Id,
                 ProdutoNome = produtoViewModel.Nome,
+                ProdutoNomeEn = produtoViewModel.NomeEn,
                 ValorUnitario = produtoViewModel.ValorPontos,
                 Validade = CalcularDataVencimento(produtoViewModel.Validade)
             };

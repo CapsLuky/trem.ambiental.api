@@ -6,7 +6,8 @@
     "portfolio": "cd .. && node --env-file=.env tests/portfolio.mjs",
     "audit:ui": "cd .. && node --env-file=.env tests/check.mjs",
     "lighthouse": "cd .. && node --env-file=.env tests/lighthouse.mjs",
-    "evolution": "cd .. && node --env-file=.env tests/evolution.mjs"
+    "evolution": "cd .. && node --env-file=.env tests/evolution.mjs",
+    "localization": "cd .. && node --env-file=.env tests/localization.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

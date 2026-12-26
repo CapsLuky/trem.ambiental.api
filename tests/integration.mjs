@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { sql, client } from './demo.mjs';
 
 const [admin, operator, consumer, partner, other] = await Promise.all(
-  ['admin','operador','consumidor','parceiro','bruno'].map(client));
+  ['admin','operador','consumidor','parceiro','bruno'].map(name => client(name)));
 await admin('Cadastro/perfil');
 await operator('Cadastro/perfil', undefined, 403);
 await operator('Cadastro/usuario', {idValorPerfil: 1}, 403);

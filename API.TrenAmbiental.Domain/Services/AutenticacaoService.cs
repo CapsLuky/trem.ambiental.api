@@ -1,4 +1,5 @@
-﻿using System;
+using Microsoft.Extensions.Localization;
+using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
@@ -20,6 +21,7 @@ namespace API.TrenAmbiental.Domain.Services
     public class AutenticacaoService : IAutenticacaoService
     {
         private readonly INotificador _notificador;
+        private readonly IStringLocalizer<Messages> _text;
         private readonly IEmailService _emailService;
         private readonly ILogger<AutenticacaoService> _logger;
         private readonly IAutenticacaoRepository _autenticacaoRepository;
@@ -27,7 +29,7 @@ namespace API.TrenAmbiental.Domain.Services
         private readonly AppSettings _appSettings;
 
         public AutenticacaoService(
-                                   IEmailService emailService,
+                                   IStringLocalizer<Messages> text, IEmailService emailService,
                                    INotificador notificador,
                                    ILogger<AutenticacaoService> logger,
                                    IOptions<AppSettings> appSettings,
@@ -36,6 +38,7 @@ namespace API.TrenAmbiental.Domain.Services
         {
             _autenticacaoRepository = autenticacaoRepository;
             _cadastroRepository = cadastroRepository;
+            _text = text;
             _emailService = emailService;
             _notificador = notificador;
             _logger = logger;
@@ -203,9 +206,9 @@ namespace API.TrenAmbiental.Domain.Services
             try
             {
                 var token = GerarJwtRecuperarEmail(email, await PasswordStamp(email));
-                var body = "Para redefinir sua senha, acesse " +
+                var body = _text["Para redefinir sua senha, acesse "].Value +
                     Environment.GetEnvironmentVariable("PORTAL_URL") + "/login/resetar-senha/";
-                const string assunto = "Recuperação de senha Trem Ambiental";
+                string assunto = _text["Recuperação de senha Trem Ambiental"];
 
                 _emailService.EnviarEmail(email, assunto, body, token);
             }

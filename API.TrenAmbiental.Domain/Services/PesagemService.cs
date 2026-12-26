@@ -160,7 +160,7 @@ namespace API.TrenAmbiental.Domain.Services
             {
                 var historico = await _pesagemRepository.BuscarHistoricoPesagemPorDataList(filtro);
 
-                // var notificacao2 = new Notificacao("Pronto!", $"Encontramos {historico.Count} itens", ETipoNotificacao.warning.ToString());
+                // var notificacao2 = new Notificacao("Pronto!", "Encontramos {0} itens", ETipoNotificacao.warning.ToString(), historico.Count);
                 // _notificador.Handle(notificacao2, HttpStatusCode.OK);
 
                 if (historico.Count == 0)
@@ -171,8 +171,7 @@ namespace API.TrenAmbiental.Domain.Services
                 }
                 else
                 {
-                    var notificacao2 = new Notificacao("Pronto!", $"Encontramos {historico.Count} itens",
-                        ETipoNotificacao.info.ToString());
+                    var notificacao2 = new Notificacao("Pronto!", "Encontramos {0} itens", ETipoNotificacao.info.ToString(), historico.Count);
                     _notificador.Handle(notificacao2, HttpStatusCode.NotFound);
                 }
 

@@ -52,7 +52,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
-            return CustomResponse(await _catalogoService.ObterProdutoPorId(produtoId));
+            return CustomResponse((await _catalogoService.ObterProdutoPorId(produtoId))?.Localize());
         }
 
         [Authorize(Roles = "1, 2, 3, 4")]

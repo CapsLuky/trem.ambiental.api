@@ -28,7 +28,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                     FROM Pedido WHERE IdUsuario = @idUsuario AND PedidoStatus = @pedidoStatus";
 
             const string sqlPedidoItem =
-                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade 
+                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade
                     FROM PedidoItem WHERE IdPedido = @idPedido";
 
             var pedido = QueryFirstOrDefault<Pedido>(sqlPedido, new { idUsuario, pedidoStatus });
@@ -50,7 +50,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                     FROM Pedido WHERE IdUsuario = @idUsuario AND PedidoStatus <> 0 order by Id desc";
 
             const string sqlPedidoItem =
-                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade 
+                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade
                     FROM PedidoItem WHERE IdPedido = @idPedido";
 
             var pedidos = await QueryAsync<Pedido>(sqlPedido, new { idUsuario });
@@ -73,7 +73,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                     FROM Pedido WHERE Id = @idPedido";
 
             const string sqlPedidoItem =
-                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade 
+                @"SELECT Id, IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade
                     FROM PedidoItem WHERE IdPedido = @idPedido";
 
             var pedido = QueryFirstOrDefault<Pedido>(sqlPedido, new { idPedido });
@@ -90,7 +90,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public bool AdicionarPedido(Pedido pedido)
         {
             const string sql =
-                @"INSERT INTO Pedido (IdUsuario, ValorTotal, DataCadastro, PedidoStatus, Validade, DataPedido, DataFechamento, DataUltimaAtualizacao) 
+                @"INSERT INTO Pedido (IdUsuario, ValorTotal, DataCadastro, PedidoStatus, Validade, DataPedido, DataFechamento, DataUltimaAtualizacao)
                                  VALUE (@IdUsuario, @ValorTotal, @DataCadastro, @PedidoStatus, NULL, @DataPedido, @DataFechamento, @DataUltimaAtualizacao)";
 
             var linhasAfetadas = Execute(sql, pedido);
@@ -100,9 +100,9 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public bool AtualizarPedido(Pedido pedido)
         {
             const string sql = @"UPDATE Pedido
-                                 SET IdUsuario = @IdUsuario, 
-                                     ValorTotal = @ValorTotal, 
-                                     DataCadastro = @DataCadastro, 
+                                 SET IdUsuario = @IdUsuario,
+                                     ValorTotal = @ValorTotal,
+                                     DataCadastro = @DataCadastro,
                                      PedidoStatus = @PedidoStatus,
                                      Validade = @Validade,
                                      DataPedido = @DataPedido,
@@ -132,7 +132,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<PedidoItem> ObterItemPorId(int id)
         {
-            const string sql = @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade
+            const string sql = @"SELECT Id, IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade
                                  FROM PedidoItem WHERE Id = @id";
 
             var pedidoItem = await QueryFirstOrDefaultAsync<PedidoItem>(sql, new { id });
@@ -141,7 +141,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<PedidoItem> ObterItemPorPedido(int idPedido, int idProduto)
         {
-            const string sql = @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade
+            const string sql = @"SELECT Id, IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade
                                  FROM PedidoItem WHERE IdPedido = @idPedido AND IdProduto = @idProduto";
 
             var pedidoItem = await QueryFirstOrDefaultAsync<PedidoItem>(sql, new { idPedido, idProduto });
@@ -151,8 +151,8 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public bool AdicionarItem(PedidoItem pedidoItem)
         {
             const string sql =
-                @"INSERT INTO PedidoItem (IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade)
-                                 VALUE (@IdPedido, @IdProduto, @ProdutoNome, @Quantidade, @ValorUnitario, @Validade)";
+                @"INSERT INTO PedidoItem (IdPedido, IdProduto, ProdutoNome, ProdutoNomeEn, Quantidade, ValorUnitario, Validade)
+                                 VALUE (@IdPedido, @IdProduto, @ProdutoNome, @ProdutoNomeEn, @Quantidade, @ValorUnitario, @Validade)";
 
             var linhasAfetadas = Execute(sql, pedidoItem);
             return linhasAfetadas > 0;
@@ -160,11 +160,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public bool AtualizarItem(PedidoItem pedidoItem)
         {
-            const string sql = @"UPDATE PedidoItem 
-                                 SET IdPedido = @IdPedido, 
-                                     IdProduto = @IdProduto, 
-                                     ProdutoNome = @ProdutoNome, 
-                                     Quantidade = @Quantidade, 
+            const string sql = @"UPDATE PedidoItem
+                                 SET IdPedido = @IdPedido,
+                                     IdProduto = @IdProduto,
+                                     Quantidade = @Quantidade,
                                      ValorUnitario = @ValorUnitario
                                   WHERE Id = @Id";
 
@@ -189,7 +188,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<List<PedidoViewModel>> ObterTodosOsPedidos()
         {
             const string sql =
-                @"SELECT P.Id, U.Nome, U.Email, PS.Nome AS STATUS, P.ValorTotal, P.DataCadastro, P.Validade, P.DataPedido, P.DataFechamento FROM Pedido AS P
+                @"SELECT P.Id, U.Nome, U.Email, P.PedidoStatus, IF(@english,ELT(P.PedidoStatus+1,'Draft','Ready for Pickup','Reversed','Delivered','Canceled','Expired'),PS.Nome) AS STATUS, P.ValorTotal, P.DataCadastro, P.Validade, P.DataPedido, P.DataFechamento FROM Pedido AS P
                                 INNER JOIN Usuario AS U ON U.Id = P.IdUsuario
                                 INNER JOIN PedidoStatus AS PS ON PS.Valor = P.PedidoStatus
                                 WHERE P.PedidoStatus <> 0
@@ -204,7 +203,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         {
             const EPedidoStatus rascunho = EPedidoStatus.Rascunho;
             const EPedidoStatus extornado = EPedidoStatus.Extornado;
-            const string sql = "SELECT Valor, Nome FROM PedidoStatus WHERE Valor NOT IN(@rascunho, @extornado)";
+            const string sql = "SELECT Valor, IF(@english,ELT(Valor+1,'Draft','Ready for Pickup','Reversed','Delivered','Canceled','Expired'), Nome) AS Nome FROM PedidoStatus WHERE Valor NOT IN(@rascunho, @extornado)";
             var pedidoStatus = await QueryAsync<PedidoStatusViewModel>(sql, new { rascunho, extornado });
 
             return pedidoStatus.ToList();

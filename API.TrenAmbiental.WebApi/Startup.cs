@@ -27,6 +27,7 @@ namespace API.TrenAmbiental.WebApi
         {
             services.ResolverDependencias();
             services.AddHealthChecks();
+            services.AddLocalization();
             services.AddScoped<Data.Mysql.Repositories.DatabaseSession>();
             services.AddScoped<Data.Mysql.Repositories.ProgramRepository>();
             services.AddScoped<Domain.Services.ProgramService>();
@@ -101,6 +102,13 @@ namespace API.TrenAmbiental.WebApi
 
             //app.UseHttpsRedirection();
 
+            app.UseRequestLocalization(options =>
+            {
+                var cultures = new[] { "pt-BR", "pt", "en-US", "en" };
+                options.SetDefaultCulture("pt-BR").AddSupportedCultures(cultures).AddSupportedUICultures(cultures);
+                options.RequestCultureProviders = [new Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider()];
+                options.ApplyCurrentCultureToResponseHeaders = true;
+            });
             app.UseRouting();
 
             app.UseAuthentication(); // JWT

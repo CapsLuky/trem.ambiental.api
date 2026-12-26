@@ -1,10 +1,30 @@
 ![Trem Ambiental](docs/portfolio/marca.svg)
 
-# Circular rewards API
+# Trem Ambiental — Bilingual Recycling & Rewards Management Platform
+
+**Circular rewards API**
 
 Trem Ambiental connects a weigh-in at a recycling desk to a personal reward and a measurable program outcome. Follow the same transaction from a mobile goal through inventory and delivery to the management dashboard.
 
-![Circular rewards API](docs/portfolio/v2/10-dashboard.png)
+![Administrator overview in English](docs/portfolio/v3/en/operador/10-dashboard.png)
+
+| A personal goal at 80% | Rewards on mobile |
+| --- | --- |
+| <img src="docs/portfolio/v3/en/consumidor/10-meta-mobile.png" alt="Marina’s reward goal" width="285"> | <img src="docs/portfolio/v3/en/consumidor/04-catalogo-mobile.png" alt="Reward catalog and point prices" width="285"> |
+
+[Engagement and reward conversion](docs/portfolio/v3/en/operador/11-engajamento.png) · [English gallery](docs/portfolio/v3/en/) · [Brazilian Portuguese gallery](docs/portfolio/v3/pt-BR/) · [Freelancer project profile](docs/FREELANCER.md)
+
+[Translation inventory and glossary](docs/LOCALIZATION.md) · [Delivery report in Portuguese](RELATORIO-V3.md)
+
+## Switching languages
+
+Select **EN** or **PT** at sign-in or in the portal header. Try switching with a weight entered or a reward in your cart. The current route, form and session stay open. Each origin remembers its own choice after sign-out. Without a saved choice, the first supported browser language wins. Other languages default to US English.
+
+The portals load common and validation messages at startup. Feature views request their own JSON files under `src/assets/i18n/{en,pt-BR}`. The shared language service updates Transloco 8.4.1, NG-ZORRO, chart labels, regional formats and the document language. The HTTP interceptor sends `Accept-Language` before and after sign-in. Views refresh localized data without resubmitting the action.
+
+ASP.NET Core uses request localization, `IStringLocalizer` and paired resources. Clients that omit the header receive Brazilian Portuguese. Notifications include a stable `code`. Order lists include the numeric `pedidoStatus` alongside the display label. Dates follow the São Paulo operating calendar. Weights remain in kilograms and addresses use Brazilian postal codes.
+
+Administrators maintain Portuguese source fields and optional English names and descriptions. Missing translations fall back to the original content. New order items capture both product names. Renaming a product leaves previous orders intact.
 
 ## From collection to pickup
 
@@ -23,7 +43,7 @@ flowchart LR
 
 A participant chooses a reward. At the desk an operator records weight. The API prices the material and updates goal history in the same transaction. Spending points on the selected item closes the goal at checkout. Delivery counts separately. Cancelling a weighing changes current progress and badges. Choosing a goal never holds stock or points.
 
-The portals use Angular 22, NG-ZORRO 22, local Inter and Manrope fonts, Lucide icons and lazy Apache ECharts 6 visualizations with text alternatives. The interface is in Brazilian Portuguese. A same-origin proxy keeps API requests and product images on the portal host.
+The portals use Angular 22, NG-ZORRO 22, local Inter and Manrope fonts, Lucide icons and lazy Apache ECharts 6 visualizations with text alternatives. A same-origin proxy keeps API requests and product images on the portal host.
 
 ## Run the local demo
 
@@ -40,7 +60,7 @@ Open [the operator portal](http://localhost:4200), [the consumer portal](http://
 To run a second local demo alongside the default stack, export the following variables before starting Compose or running tests. Use the same variables to stop this project later.
 
 ```sh
-export COMPOSE_PROJECT_NAME=trem-ambiental-v2 OP_PORT=5200 USER_PORT=5201 API_PORT=9080
+export COMPOSE_PROJECT_NAME=trem-ambiental-v3 OP_PORT=5300 USER_PORT=5301 API_PORT=9381
 docker compose up --build -d --wait
 ```
 
@@ -58,11 +78,11 @@ Only roles 1 and 2 can sign in to the operator portal. A consumer cannot change 
 
 ## Try the exchange
 
-Start with a fresh demo. Sign in as Marina in the consumer portal and as Caio in a separate operator session. Open **Recompensas** and choose **Definir como meta** on the thermal bottle. Check the 80% progress. In **Nova pesagem**, search for **Marina**, select **Plástico PET** and enter **5** kg. Confirm the weighing. Reload the consumer home page. The balance increases from 120 to 220 points. Order one **Garrafa térmica** for 150 points. The new balance is 70 and stock drops from 10 to 9. Select the order number in the operator list, choose **Entregue** and finish the order. Check **Meus pedidos**, **Meu impacto** and the balance again. Return to **Engajamento** as the administrator to check conversion and delivery.
+Start with a fresh demo. Sign in as Marina in the consumer portal and as Caio in a separate operator session. Open **Rewards** and choose **Set as goal** on the thermal bottle. Check the 80% progress. In **Record a Collection**, search for **Marina**, select **PET plastic** and enter **5** kg. Confirm the weighing. Reload the consumer home page. The balance increases from 120 to 220 points. Order one **Insulated bottle** for 150 points. The new balance is 70 and stock drops from 10 to 9. Select the order number in the operator list, choose **Delivered** and finish the order. Check **My Orders**, **My Impact** and the balance again. Return to **Engagement** as the administrator to check conversion and delivery.
 
 ## Design and data
 
-The .NET 10 solution uses ASP.NET Core controllers, Domain services, DTO entities and Dapper repositories over MySqlConnector. Newtonsoft.Json preserves the existing wire format. `global.json` selects a stable .NET 10 SDK. MySQL 8.4 runs all four numbered SQL files in order when its data directory is empty. All identities are fictitious. The API initializes null demo passwords with BCrypt and copies missing JPEG files on startup. Photo sources are listed in [demo/photos.txt](demo/photos.txt).
+The .NET 10 solution uses ASP.NET Core controllers, Domain services, DTO entities and Dapper repositories over MySqlConnector. Newtonsoft.Json preserves the existing wire format. `global.json` selects a stable .NET 10 SDK. MySQL 8.4 runs all six numbered SQL files in order when its data directory is empty. All identities are fictitious. The API initializes null demo passwords with BCrypt and copies missing JPEG files on startup. Photo sources are listed in [demo/photos.txt](demo/photos.txt).
 
 The monthly ranking view reads uncancelled weighings. Available points equal valid credits less orders in states 1, 2 and 3. Status codes are 0 draft, 1 open, 2 legacy reversal, 3 delivered, 4 cancelled and 5 expired. Checkout reduces stock once. Cancellation and expiry restore it. The action filter shares a connection and transaction across repositories and commits only successful operations. A row lock on the draft status serializes mutations across API instances. This deliberately limits write throughput in the demo. Review lock granularity before scaling.
 
@@ -93,17 +113,30 @@ With `Demo__Enabled=true`, mail stays in the API container under `/mail`. Use `d
 
 Before any public release, rotate the historical SMTP, JWT and database credentials and review existing Git history, including removed Node diagnostic reports. Deleting a file from the working tree leaves earlier revisions intact. Never publish the local environment, mail, tokens or test database. Configure HTTPS and production secret storage separately.
 
-## Verification
+## Bilingual browser verification
+
+Use a new disposable Compose project for each language. Run from the API directory. The scripts require Chromium and `unzip`. They create orders, update stock and temporarily remove a demo translation to test fallback. Run the checks below once per project, starting with the English project. For the second run change `DEMO_LANGUAGE` to `pt-BR` and use a different project name and ports.
+
+```sh
+export COMPOSE_PROJECT_NAME=trem-v3-en OP_PORT=6100 USER_PORT=6101 API_PORT=9180
+docker compose up --build -d --wait
+# For the second run use a new volume and a separate origin
+# export COMPOSE_PROJECT_NAME=trem-v3-pt OP_PORT=6200 USER_PORT=6201 API_PORT=9280
+# docker compose up --build -d --wait
+```
+
 
 Use Node 22.23.2 for the browser and API tests. Run from this directory.
 
 ```sh
 dotnet build -c Release
 dotnet test -c Release
+export DEMO_LANGUAGE=en-US
 npm ci --prefix tests
 (cd tests && npx playwright install chromium)
 npm --prefix tests run evolution
 npm --prefix tests run portfolio
+npm --prefix tests run localization
 npm --prefix tests run audit:ui
 npm --prefix tests run lighthouse
 npm --prefix tests run integration
@@ -116,7 +149,16 @@ Use `docker compose down` to stop while keeping data. To repeat the scenario wit
 
 ## Upgrading an existing database
 
-Back up the database and rehearse on a copy of the v1 schema. Apply [03-evolution.sql](db/03-evolution.sql) once before starting v2. MySQL DDL commits implicitly. Keep both demo scripts out of existing databases. Compose only initializes empty volumes. The relative-date generator uses stable numeric sequences and CRC32 for repeatable activity patterns. The fresh fixture contains 155 consumers, eight materials, 18 products with photos, 2,884 weighings, 333 orders and 230 goals. IDs 100 and above separate generated participants from Marina and Bruno.
+For v2 databases, back up and apply [05-localization.sql](db/05-localization.sql) once before starting v3. The new columns are nullable. Leave existing order names untouched. Only [06-demo.sql](db/06-demo.sql) populates fixture translations by ID and backfills matching historical items. Never run demo scripts against existing data.
+
+```sh
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -utrem trem' < db/05-localization.sql
+```
+
+### Earlier migration from v1
+
+
+Back up the database and rehearse on a copy of the v1 schema. Apply [03-evolution.sql](db/03-evolution.sql) once before starting v2. MySQL DDL commits implicitly. Keep all demo scripts out of existing databases. Compose only initializes empty volumes. The relative-date generator uses stable numeric sequences and CRC32 for repeatable activity patterns. The fresh fixture contains 155 consumers, eight materials, 18 products with photos, 2,884 weighings, 333 orders and 230 goals. IDs 100 and above separate generated participants from Marina and Bruno.
 
 ```sh
 docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -utrem trem' < db/03-evolution.sql
@@ -131,15 +173,25 @@ docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -utrem tre
 - Pass a stable UUID as `operacao` when retrying a weighing. The server deduplicates per operator and returns the authoritative credit in `X-Pontos`. Older clients without an identifier retain the original boolean response.
 - Run evolution before portfolio on a fresh fixture. The optional environment variables `OP_PORT`, `USER_PORT` and `DEMO_API` select alternate local ports for browser and HTTP tests. Keep Docker Compose pointed at the same disposable project.
 
-## From v1 to v2
+## Three versions
+
+| Release | What changed |
+| --- | --- |
+| [v1](docs/portfolio/v1/) | Collection recording and storefront |
+| [v2](docs/portfolio/v2/) | Personal goals, badges and program reporting |
+| [v3](docs/portfolio/v3/) | Live language switching across both portals, localized API responses, historical product names and bilingual exports |
+
+![Engagement dashboard in English](docs/portfolio/v3/en/operador/11-engajamento.png)
+
+### Earlier releases
 
 The original experience focused on recording weight and browsing a store. Version 2 follows a personal target through collection, checkout and delivery. The management view compares participation and redemption across time.
 
-| Original | Current |
+| Original | Version 2 |
 | --- | --- |
-| ![Original](docs/portfolio/v1/03-pesagem.png) | ![Current](docs/portfolio/v2/11-engajamento.png) |
+| ![Original](docs/portfolio/v1/03-pesagem.png) | ![Version 2](docs/portfolio/v2/11-engajamento.png) |
 
-## Gallery
+## Version 2 gallery
 
 ![Mobile goals](docs/portfolio/v2/10-meta-mobile.png)
 
@@ -147,4 +199,4 @@ The original experience focused on recording weight and browsing a store. Versio
 
 ![Catalog](docs/portfolio/v2/04-catalogo.png)
 
-[Original gallery](docs/portfolio/v1/) · [Current desktop and mobile captures](docs/portfolio/v2/)
+[Original gallery](docs/portfolio/v1/) · [Version 2 desktop and mobile captures](docs/portfolio/v2/)

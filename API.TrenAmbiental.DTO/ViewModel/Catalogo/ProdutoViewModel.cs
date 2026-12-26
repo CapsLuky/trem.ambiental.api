@@ -8,6 +8,8 @@ namespace API.TrenAmbiental.DTO.ViewModel.Catalogo
     {
         public int Id { get; private set; }
 
+        public string NomeEn { get; set; }
+        public string DescricaoEn { get; set; }
         [Required(ErrorMessage = "O campo {0} é obrigatório")]
         public string Nome { get; private set; }
 
@@ -31,11 +33,19 @@ namespace API.TrenAmbiental.DTO.ViewModel.Catalogo
         public short Validade { get; private set; }
         public ProdutoTipo Tipo { get; private set; }
 
+        public ProdutoViewModel Localize()
+        {
+            Nome = Messages.Display(Nome, NomeEn);
+            Descricao = Messages.Display(Descricao, DescricaoEn);
+            return this;
+        }
+
         public static implicit operator ProdutoViewModel(Produto produto)
         {
             return new ProdutoViewModel
             {
                 Id = produto.Id,
+                NomeEn = produto.NomeEn, DescricaoEn = produto.DescricaoEn,
                 Nome = produto.Nome,
                 Descricao = produto.Descricao,
                 Ativo = produto.Ativo,
