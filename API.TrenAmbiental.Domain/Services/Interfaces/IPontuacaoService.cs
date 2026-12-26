@@ -15,7 +15,5 @@ namespace API.TrenAmbiental.Domain.Services.Interfaces
         Task<List<Ranking>> BuscarRanking();
         Task<int> BuscarPosicaoRanking(int idUsuario, bool mesAnterior);
         Task<Ranking> BuscarRankingPorIdUsuarioData(int idUsuario, DateTime data);
-        Task<bool> AtualizarRanking(Ranking ranking);
-        Task<bool> AdicionarRanking(Ranking ranking);
     }
 }

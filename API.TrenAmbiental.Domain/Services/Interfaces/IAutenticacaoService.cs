@@ -12,9 +12,8 @@ namespace API.TrenAmbiental.Domain.Services.Interfaces
         string CriptografarSenha(string senha);
         Task<bool> AlterarSenha(AlterarSenhaModel alterarSenha);
         UsuarioInfoViewModel GerarJwt(UsuarioInfoViewModel usuarioInfo);
-        void EnviarEmailComTokenParaResetarSenha(string email);
-        string ValidarToken(string token);
-        void EnviarEmailComNovaSenha(string email, string novaSenha);
+        Task EnviarEmailComTokenParaResetarSenha(string email);
+        Task<string> ValidarToken(string token);
         string GerarSenhaAleatoria();
     }
 }

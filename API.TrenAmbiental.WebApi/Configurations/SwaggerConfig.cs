@@ -83,7 +83,7 @@ namespace API.TrenAmbiental.WebApi.Configurations
         {
             var info = new OpenApiInfo()
             {
-                Title = "API - TrenAmbiental",
+                Title = "API - Trem Ambiental",
                 Version = description.ApiVersion.ToString(),
                 Description = "",
             };

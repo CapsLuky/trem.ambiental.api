@@ -12,6 +12,6 @@ namespace API.TrenAmbiental.DTO.ViewModel.Pesagem
         public int Ponto { get; set; }
         public DateTime DataLancamento { get; set; }
         public bool Cancelado { get; set; }
-        public DateTime DataCancelado { get; set; }
+        public DateTime? DataCancelado { get; set; }
     }
 }

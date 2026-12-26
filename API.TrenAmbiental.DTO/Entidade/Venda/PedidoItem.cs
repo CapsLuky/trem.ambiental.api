@@ -37,7 +37,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
 
         public int CalcularValor()
         {
-            return Quantidade * ValorUnitario;
+            return checked(Quantidade * ValorUnitario);
         }
 
         public void AdicionarUnidades(int unidades)
@@ -52,7 +52,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
 
         internal static DateTime CalcularDataVencimento(short dias)
         {
-            return DataHoraAtual.ObterDataHoraServidorWindows().AddDays(dias);
+            return DataHoraAtual.Agora().AddDays(dias);
         }
 
         public static implicit operator PedidoItem(ProdutoViewModel produtoViewModel)

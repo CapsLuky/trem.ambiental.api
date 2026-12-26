@@ -15,13 +15,13 @@ public class Ranking
     public void DebitarPontos(int quantidade)
     {
         Pontos -= quantidade;
-        DataAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+        DataAtualizacao = DataHoraAtual.Agora();
     }
 
     public void AdicionarPontos(int quantidade)
     {
         Pontos += quantidade;
-        DataAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+        DataAtualizacao = DataHoraAtual.Agora();
     }
 
     public static class RankingFactory
@@ -31,7 +31,7 @@ public class Ranking
             var ranking = new Ranking
             {
                 IdUsuario = idUsuario,
-                DataAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows(),
+                DataAtualizacao = DataHoraAtual.Agora(),
                 Pontos = pontos
             };
 

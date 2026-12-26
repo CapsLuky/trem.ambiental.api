@@ -14,7 +14,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
     [Route("api/v{version:apiVersion}/[controller]")]
     public class PesagemController : MainController
     {
-        private static IPesagemService _pesagemService;
+        private readonly IPesagemService _pesagemService;
 
         public PesagemController(
             IPesagemService pesagemService,
@@ -75,6 +75,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
+            pesagemHistorico.IdUsuarioOperador = CurrentId;
             var historicoGravado = await _pesagemService.GravarHistoricoPesagem(pesagemHistorico);
 
             if (historicoGravado) return CustomResponse(historicoGravado);
@@ -119,17 +120,20 @@ namespace API.TrenAmbiental.WebApi.Controllers
             return CustomResponse(result);
         }
 
-        //[Authorize(Roles = "1, 2, 4")]
+        [Authorize(Roles = "1, 2, 3, 4")]
         [HttpPost("HistoricoPesagemEntreData")]
         public async Task<ActionResult<List<PesagemHistoricoViewModel>>> BuscarHistoricoPesagemPorDataList(
             [FromBody] PesagemFiltroHistoricoModel filtro)
         {
+            if (OtherConsumer(filtro?.idUsuario ?? 0)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
-            var validado = _pesagemService.ValidarAlgumaCoisa();
-
-            if (!validado) return CustomResponse(string.Empty);
+            if (filtro.dataInicio > filtro.dataFim)
+            {
+                NotificarErro("Período", "A data inicial deve anteceder a data final.");
+                return CustomResponse();
+            }
 
             var result = await _pesagemService.BuscarHistoricoPesagemPorDataList(filtro);
 

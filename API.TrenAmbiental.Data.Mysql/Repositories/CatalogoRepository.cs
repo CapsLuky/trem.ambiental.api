@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using API.TrenAmbiental.Data.Mysql.Interfaces;
 using API.TrenAmbiental.DTO.Entidade.Catalogo;
 using API.TrenAmbiental.DTO.ViewModel.Catalogo;
-using Microsoft.Extensions.Configuration;
 
 namespace API.TrenAmbiental.Data.Mysql.Repositories
 {
     public class CatalogoRepository: BaseRepository, ICatalogoRepository
     {
-        public CatalogoRepository(IConfiguration config) : base(config)
+        public CatalogoRepository(DatabaseSession config) : base(config)
         {
 
         }

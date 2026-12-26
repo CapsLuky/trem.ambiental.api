@@ -26,6 +26,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpPost]
         public async Task<ActionResult<int>> BuscarPontuacaoUsuario([FromBody] PontuacaoFiltroModel filtro)
         {
+            if (OtherConsumer(filtro?.idUsuario ?? 0)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
@@ -37,6 +38,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpGet("Saldo")]
         public async Task<ActionResult<int>> BuscarSaldoUsuario(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
@@ -78,6 +80,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpGet("BuscarPosicaoRanking")]
         public async Task<ActionResult<int>> BuscarPosicaoRanking(int idUsuario, bool mesAnterior)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 

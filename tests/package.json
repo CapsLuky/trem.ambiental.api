@@ -1,0 +1,9 @@
+{
+  "name":"trem-ambiental-demo",
+  "private":true,
+  "scripts":{
+    "integration":"cd .. && node --env-file=.env tests/integration.mjs",
+    "portfolio":"cd .. && node --env-file=.env tests/portfolio.mjs"
+  },
+  "devDependencies":{"playwright":"1.66.1"}
+}

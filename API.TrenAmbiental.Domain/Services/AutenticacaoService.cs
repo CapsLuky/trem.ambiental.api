@@ -24,7 +24,7 @@ namespace API.TrenAmbiental.Domain.Services
         private readonly ILogger<AutenticacaoService> _logger;
         private readonly IAutenticacaoRepository _autenticacaoRepository;
         private readonly ICadastroRepository _cadastroRepository;
-        private static AppSettings _appSettings;
+        private readonly AppSettings _appSettings;
 
         public AutenticacaoService(
                                    IEmailService emailService,
@@ -46,6 +46,7 @@ namespace API.TrenAmbiental.Domain.Services
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(alterarSenha.SenhaNova)) return false;
                 var senhaNovaCriptografada = CriptografarSenha(alterarSenha.SenhaNova);
                 
                 var senhaAlteradaComSucesso =
@@ -88,7 +89,7 @@ namespace API.TrenAmbiental.Domain.Services
             {
                 var senhaAtual = await _autenticacaoRepository.BuscarSenha(email);
 
-                if (string.IsNullOrEmpty(senhaAtual))
+                if (string.IsNullOrEmpty(senhaAtual) || string.IsNullOrWhiteSpace(senha))
                     return false;
 
                 return BCrypt.Net.BCrypt.Verify(senha, senhaAtual);
@@ -141,7 +142,7 @@ namespace API.TrenAmbiental.Domain.Services
                 });
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_appSettings.Secret);
+            var key = Encoding.UTF8.GetBytes(_appSettings.Secret);
             var token = tokenHandler.CreateToken(new SecurityTokenDescriptor
             {
                 Issuer = _appSettings.Emissor,
@@ -160,10 +161,10 @@ namespace API.TrenAmbiental.Domain.Services
             return usuarioInfo;
         }
         
-        public string ValidarToken(string token)
+        public async Task<string> ValidarToken(string token)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_appSettings.Secret);
+            var key = Encoding.UTF8.GetBytes(_appSettings.Secret);
 
             try
             {
@@ -171,15 +172,17 @@ namespace API.TrenAmbiental.Domain.Services
                 {
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(key),
-                    ValidateIssuer = false,
-                    ValidateAudience = false,
+                    ValidateIssuer = true, ValidIssuer = _appSettings.Emissor,
+                    ValidateAudience = true, ValidAudience = "password-reset",
                     // set clockskew to zero so tokens expire exactly at token expiration time (instead of 5 minutes later)
                     ClockSkew = TimeSpan.Zero
                 }, out SecurityToken validatedToken);
 
                 var jwtToken = (JwtSecurityToken)validatedToken;
 
-                var email = jwtToken.Claims.First(x => x.Type == "email").ToString().Replace("email: ", "");
+                var email = jwtToken.Claims.First(x => x.Type == "email").Value;
+                var stamp = jwtToken.Claims.First(x => x.Type == "stamp").Value;
+                if (stamp != await PasswordStamp(email)) return null;
                 return email;
             }
             catch (Exception e)
@@ -195,14 +198,14 @@ namespace API.TrenAmbiental.Domain.Services
                 .TotalSeconds);
         }
 
-        public void EnviarEmailComTokenParaResetarSenha(string email)
+        public async Task EnviarEmailComTokenParaResetarSenha(string email)
         {
             try
             {
-                var token = GerarJwtRecuperarEmail(email);
-                const string body = "Caso tenha pedido para recuperar a senha, clique no link " +
-                                    "http://app.tren.eco.br/login/resetar-senha/";
-                const string assunto = "Recuperação de senha Tren Ambiental";
+                var token = GerarJwtRecuperarEmail(email, await PasswordStamp(email));
+                var body = "Para redefinir sua senha, acesse " +
+                    Environment.GetEnvironmentVariable("PORTAL_URL") + "/login/resetar-senha/";
+                const string assunto = "Recuperação de senha Trem Ambiental";
 
                 _emailService.EnviarEmail(email, assunto, body, token);
             }
@@ -214,28 +217,21 @@ namespace API.TrenAmbiental.Domain.Services
             }
         }
 
-        public void EnviarEmailComNovaSenha(string email, string novaSenha)
+
+        // Changing the stored password invalidates all outstanding recovery links.
+        private async Task<string> PasswordStamp(string email)
         {
-            try
-            {
-                const string body = "Você solicitou para trocar sua senha, sua nova senha é: ";
-                const string assunto = "Recuperação de senha Tren Ambiental";
-                _emailService.EnviarEmail(email, assunto, body, novaSenha);
-            }
-            catch (Exception e)
-            {
-                _notificador.Handle(new Notificacao("Erro", "Erro ao enviar email", ETipoNotificacao.error.ToString()));
-                _logger.LogError($"Erro ao enviar email. {email}. {e.Message}", e);
-                throw;
-            }
+            var hash = await _autenticacaoRepository.BuscarSenha(email);
+            return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(hash)));
         }
 
-        private static string GerarJwtRecuperarEmail(string email)
+        private string GerarJwtRecuperarEmail(string email, string stamp)
         {
             var subject = new ClaimsIdentity(
                 new[]
                 {
                     new Claim(JwtRegisteredClaimNames.Email, email),
+                    new Claim("stamp", stamp),
                     //new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), //ID do token
                     new(JwtRegisteredClaimNames.Nbf, ConverterParaDataUnix(DateTime.UtcNow)
                         .ToString()), // Não é válido antes de...
@@ -244,11 +240,11 @@ namespace API.TrenAmbiental.Domain.Services
                 });
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_appSettings.Secret);
+            var key = Encoding.UTF8.GetBytes(_appSettings.Secret);
             var token = tokenHandler.CreateToken(new SecurityTokenDescriptor
             {
                 Issuer = _appSettings.Emissor,
-                Audience = _appSettings.ValidoEm,
+                Audience = "password-reset",
                 Subject = subject,
                 Expires = DateTime.UtcNow.AddMinutes(20),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
@@ -259,17 +255,7 @@ namespace API.TrenAmbiental.Domain.Services
             return encodedToken;
         }
 
-        public string GerarSenhaAleatoria()
-        {
-            var guid = Guid.NewGuid().ToString().Replace("-", "");
-
-            var clsRan = new Random();
-            var tamanhoSenha = clsRan.Next(6, 6);
-
-            var senha = "";
-            for (var i = 0; i <= tamanhoSenha; i++) senha += guid.Substring(clsRan.Next(1, guid.Length), 1);
-
-            return senha;
-        }
+        public string GerarSenhaAleatoria() =>
+            Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
     }
 }

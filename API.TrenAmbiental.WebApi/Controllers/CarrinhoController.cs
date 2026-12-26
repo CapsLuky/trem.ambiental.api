@@ -15,7 +15,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
     [Route("api/v{version:apiVersion}/[controller]")]
     public class CarrinhoController : MainController
     {
-        private static IPedidoService _pedidoService;
+        private readonly IPedidoService _pedidoService;
 
         public CarrinhoController(
             INotificador notificador,
@@ -29,6 +29,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("meuCarrinho/{idUsuario:int}")]
         public async Task<ActionResult<CarrinhoViewModel>> ObterCarrinhoCliente(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.ObterCarrinhoCliente(idUsuario));
@@ -39,6 +40,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("historicoDePedido/{idUsuario:int}")]
         public async Task<ActionResult<SituacaoPedidoViewModel>> ObterHistoricoPedidosCliente(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.ObterPedidoPorIdUsuario(idUsuario));
@@ -60,6 +62,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         public async Task<ActionResult<bool>> EnviarItemParaCarrinho(
             [FromBody] PedidoItemModel pedidoItem)
         {
+            if (OtherConsumer(pedidoItem?.IdUsuario ?? 0)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.EnviarItemPedidoParaCarrinho(pedidoItem));
@@ -70,6 +73,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("AdicionarItem")]
         public async Task<ActionResult<bool>> AdicionarItem([FromBody] PedidoItemModel pedidoItem)
         {
+            if (OtherConsumer(pedidoItem?.IdUsuario ?? 0)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.AdicionarItemPedido(pedidoItem));
@@ -80,6 +84,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("AtualizarItem")]
         public async Task<ActionResult<bool>> AtualizarItem([FromBody] AtualizarItemPedidoModel pedidoItem)
         {
+            if (OtherConsumer(pedidoItem?.IdUsuario ?? 0)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.AtualizarItemPedido(pedidoItem));
@@ -90,6 +95,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("removerItem")]
         public async Task<ActionResult<bool>> RemoverItem([FromBody] RemoverItemPedidoModel removerItemPedidoModel)
         {
+            if (OtherConsumer(removerItemPedidoModel?.IdUsuario ?? 0)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.RemoverItemPedido(removerItemPedidoModel));
@@ -100,6 +106,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("iniciarPedido")]
         public async Task<ActionResult<bool>> IniciarPedido(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.IniciarPedido(idUsuario));
@@ -111,6 +118,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [Route("finalizarPedido")]
         public async Task<ActionResult<bool>> FinalizarPedido([FromBody] FinalizarPedidoModel finalizarPedidoModel)
         {
+            if (User.IsInRole("3")) return Forbid();
             return !ModelState.IsValid
                 ? CustomResponse(ModelState)
                 : CustomResponse(await _pedidoService.FinalizarPedido(finalizarPedidoModel));

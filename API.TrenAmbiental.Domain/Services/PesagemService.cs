@@ -62,29 +62,17 @@ namespace API.TrenAmbiental.Domain.Services
         {
             try
             {
+                var material = (await _pesagemRepository.BuscarReciclavelList())
+                    .Find(item => item.Id == pesagemLancamento.IdReciclavel);
+                if (material == null || pesagemLancamento.Peso <= 0) return false;
+
+                pesagemLancamento.Ponto = checked((int)Math.Round(
+                    pesagemLancamento.Peso * int.Parse(material.Ponto), MidpointRounding.AwayFromZero));
+                if (pesagemLancamento.Ponto <= 0) return false;
+                pesagemLancamento.Cancelado = false;
                 pesagemLancamento.SetarDataDeLancamento();
-
-                var gravado = await _pesagemRepository.GravarHistoricoPesagem(pesagemLancamento);
-
-                if (gravado)
-                {
-                    var ranking = await _pontuacaoService.BuscarRankingPorIdUsuarioData(
-                        pesagemLancamento.IdUsuarioCliente, DataHoraAtual.ObterDataHoraServidorWindows());
-
-                    if (ranking == null)
-                    {
-                        ranking = Ranking.RankingFactory.NovoRanking(pesagemLancamento.IdUsuarioCliente,
-                            pesagemLancamento.Ponto);
-                        await _pontuacaoService.AdicionarRanking(ranking);
-                    }
-                    else
-                    {
-                        ranking.AdicionarPontos(pesagemLancamento.Ponto);
-                        await _pontuacaoService.AtualizarRanking(ranking);
-                    }
-
-                    return gravado;
-                }
+                // The monthly ranking is a view of non-cancelled weighings.
+                if (await _pesagemRepository.GravarHistoricoPesagem(pesagemLancamento)) return true;
 
                 _notificador.Handle(new Notificacao("Atenção",
                     "Talvez a pesagem não foi gravada, verifique o histórico.",
@@ -201,27 +189,7 @@ namespace API.TrenAmbiental.Domain.Services
             }
         }
 
-        public bool ValidarAlgumaCoisa()
-        {
-            //-------------------
-            // FAZ ALGUMA VALIDAÇÃO...
-            //-------------------
 
-            var Invalido = false;
-
-            if (Invalido)
-            {
-                var notificacao1 = new Notificacao("Ops!", "Informações inválida", ETipoNotificacao.error.ToString());
-                _notificador.Handle(notificacao1, HttpStatusCode.NotFound);
-
-                return false;
-            }
-
-            var notificacao2 = new Notificacao("Pronto!", "Validação deu certo", ETipoNotificacao.success.ToString());
-            _notificador.Handle(notificacao2);
-
-            return true;
-        }
 
         public async Task<int> BuscarPesoUsuario(PesoFiltroModel filtro)
         {

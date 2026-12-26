@@ -1,23 +1,33 @@
-﻿using System.Net;
+using System;
+using System.IO;
+using System.Net;
 using System.Net.Mail;
 using API.TrenAmbiental.Domain.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 
-namespace API.TrenAmbiental.Domain.Services
+namespace API.TrenAmbiental.Domain.Services;
+
+public sealed class EmailService(IConfiguration config) : IEmailService
 {
-    public class EmailService : IEmailService
+    public void EnviarEmail(string emailPara, string assunto, string corpoDoEmail, string complemento)
     {
-        public void EnviarEmail(string emailPara, string assunto, string corpoDoEmail, string complemento)
+        using var message = new MailMessage(config["Smtp:From"] ?? "trem@example.test",
+            emailPara, assunto, corpoDoEmail + complemento);
+        using var smtp = new SmtpClient();
+        if (config["Demo:Enabled"] == "true" || string.IsNullOrEmpty(config["Smtp:Host"]))
         {
-            const string from = "recuperarsenha@tren.eco.br"; // E-mail de remetente cadastrado no painel
-            const string user = "recuperarsenha@tren.eco.br"; // Usuário de autenticação do servidor SMTP
-            const string pass = "Tren@SenhaEmail10"; // Senha de autenticação do servidor SMTP
-            var body = corpoDoEmail + complemento;
-
-            var message = new MailMessage(from, emailPara, assunto, body);
-           
-            using var smtp = new SmtpClient("email-ssl.com.br", 587);
-            smtp.Credentials = new NetworkCredential(user, pass);
-            smtp.Send(message);
+            var directory = Path.GetFullPath(config["Demo:Mailbox"] ?? "mail");
+            Directory.CreateDirectory(directory);
+            smtp.DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory;
+            smtp.PickupDirectoryLocation = directory;
         }
+        else
+        {
+            smtp.Host = config["Smtp:Host"];
+            smtp.Port = int.Parse(config["Smtp:Port"] ?? "587");
+            smtp.EnableSsl = true;
+            smtp.Credentials = new NetworkCredential(config["Smtp:User"], config["Smtp:Password"]);
+        }
+        smtp.Send(message);
     }
 }

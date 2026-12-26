@@ -108,7 +108,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Catalogo
                 QuantidadeEstoqueBaixo = produtoModel.QuantidadeEstoqueBaixo,
                 Tipo = produtoModel.Tipo,
                 Validade = produtoModel.Validade,
-                DataCadastro = DataHoraAtual.ObterDataHoraServidorWindows()
+                DataCadastro = DataHoraAtual.Agora()
             };
         }
 

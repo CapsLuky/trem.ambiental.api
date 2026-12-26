@@ -1,13 +1,12 @@
 ﻿using System.Threading.Tasks;
 using API.TrenAmbiental.Data.Mysql.Interfaces;
-using Microsoft.Extensions.Configuration;
 
 namespace API.TrenAmbiental.Data.Mysql.Repositories
 {
     public class AutenticacaoRepository : BaseRepository, IAutenticacaoRepository
     {
         public AutenticacaoRepository(
-            IConfiguration config) : base(config)
+            DatabaseSession config) : base(config)
         {
         }
 

@@ -14,7 +14,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
     [Route("api/v{version:apiVersion}/[controller]")]
     public class CatalogoController : MainController
     {
-        private static ICatalogoService _catalogoService;
+        private readonly ICatalogoService _catalogoService;
 
         public CatalogoController(
             ICatalogoService catalogoService,
@@ -88,8 +88,9 @@ namespace API.TrenAmbiental.WebApi.Controllers
 
             if (quantidade > 0)
                 resultado = await _catalogoService.ReporEstoque(id, quantidade);
-            else
-                resultado = await _catalogoService.DebitarEstoque(id, quantidade);
+            else if (quantidade is < 0 and > int.MinValue)
+                resultado = await _catalogoService.DebitarEstoque(id, -quantidade);
+            else return CustomResponse(false);
 
             return resultado ? CustomResponse() : CustomResponse(false);
         }

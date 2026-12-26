@@ -21,7 +21,7 @@ namespace API.TrenAmbiental.Domain.Services
         private readonly INotificador _notificador;
         private readonly ILogger<PedidoService> _logger;
         private readonly IPedidoRepository _pedidoRepository;
-        private static ICatalogoService _catalogoService;
+        private readonly ICatalogoService _catalogoService;
         private readonly ICatalogoRepository _catalogoRepository;
         private readonly IPontuacaoRepository _pontuacaoRepository;
         private readonly ICadastroRepository _cadastroRepository;
@@ -48,33 +48,20 @@ namespace API.TrenAmbiental.Domain.Services
             try
             {
                 var pedido = await _pedidoRepository.ObterPedidoCliente(idUsuario, EPedidoStatus.Rascunho);
-                var itensList = new List<Item>();
-                pedido.PedidoItems.ForEach(i =>
-                    itensList.Add(new Item { Id = i.IdProduto, Quantidade = i.Quantidade }));
-                var listaProdutosPedido = new ListaProdutosPedido { IdPedido = pedido.Id, Itens = itensList };
-                var estoqueDebitado = await _catalogoService.DebitarListaProdutosPedido(listaProdutosPedido);
+                if (pedido == null || !pedido.PedidoItems.Any() || !await ValidaSaldoDePontos(pedido))
+                    return false;
 
-                if (estoqueDebitado)
+                if (pedido.Validade.Date < DataHoraAtual.Agora().Date)
                 {
-                    var temSaldoSuficiente = await ValidaSaldoDePontos(pedido);
-
-                    if (temSaldoSuficiente)
-                    {
-                        pedido.IniciarPedido();
-                        _pedidoRepository.AtualizarPedido(pedido);
-                        return true;
-                    }
-
-                    pedido.TornarRascunho();
-                    _pedidoRepository.AtualizarPedido(pedido);
-                    await _catalogoService.ReporListaProdutosPedido(listaProdutosPedido);
+                    _notificador.Handle(new Notificacao("Carrinho expirado", "Remova os itens vencidos e adicione-os novamente.", ETipoNotificacao.warning.ToString()));
                     return false;
                 }
-
-                pedido.TornarRascunho();
-                _pedidoRepository.AtualizarPedido(pedido);
-                
-                return false;
+                var itens = pedido.PedidoItems.Select(i => new Item { Id = i.IdProduto, Quantidade = i.Quantidade }).ToList();
+                var produtos = new ListaProdutosPedido { IdPedido = pedido.Id, Itens = itens };
+                if (!await _catalogoService.DebitarListaProdutosPedido(produtos)) return false;
+                pedido.CalcularValidadePedido();
+                pedido.IniciarPedido();
+                return _pedidoRepository.AtualizarPedido(pedido);
             }
             catch (Exception e)
             {
@@ -207,6 +194,14 @@ namespace API.TrenAmbiental.Domain.Services
                 var produtoViewModel = await _catalogoService.ObterProdutoPorId(pedidoItemModel.IdProduto);
                 var pedido =
                     await _pedidoRepository.ObterPedidoCliente(pedidoItemModel.IdUsuario, EPedidoStatus.Rascunho);
+                if (produtoViewModel == null || !produtoViewModel.Ativo || pedidoItemModel.Quantidade is < 1 or > 99)
+                    return false;
+                var anterior = pedido?.PedidoItems.FirstOrDefault(i => i.IdProduto == pedidoItemModel.IdProduto)?.Quantidade ?? 0;
+                if (anterior + pedidoItemModel.Quantidade > Math.Min(99, produtoViewModel.QuantidadeEstoque))
+                {
+                    _notificador.Handle(new Notificacao("", "Estoque insuficiente", ETipoNotificacao.warning.ToString()));
+                    return false;
+                }
                 PedidoItem pedidoItem = produtoViewModel;
                 pedidoItem.AdicionarUnidades(pedidoItemModel.Quantidade);
 
@@ -271,7 +266,7 @@ namespace API.TrenAmbiental.Domain.Services
                     await _pedidoRepository.ObterItemPorPedido(pedido.Id,
                         atualizarItemPedidoModel.IdProduto);
 
-                if (!pedido.PedidoItemExistente(pedidoItem.IdProduto))
+                if (pedidoItem == null || atualizarItemPedidoModel.Quantidade is < 1 or > 99 || !pedido.PedidoItemExistente(pedidoItem.IdProduto))
                 {
                     _notificador.Handle(new Notificacao("", "Item do pedido não encontrado!",
                         ETipoNotificacao.info.ToString()));
@@ -422,6 +417,7 @@ namespace API.TrenAmbiental.Domain.Services
                         PedidoStatus = pedido.PedidoStatus,
                         IdPedido = pedido.Id,
                         Validade = pedido.Validade,
+                        DataUltimaAtualizacao = pedido.DataUltimaAtualizacao,
                         DataPedido = pedido.DataPedido
                     };
 
@@ -472,7 +468,8 @@ namespace API.TrenAmbiental.Domain.Services
                     PedidoStatus = pedido.PedidoStatus,
                     IdPedido = pedido.Id,
                     Validade = pedido.Validade,
-                    DataPedido = pedido.DataPedido
+                    DataUltimaAtualizacao = pedido.DataUltimaAtualizacao,
+                        DataPedido = pedido.DataPedido
                 };
 
                 foreach (var item in pedido.PedidoItems)
@@ -503,14 +500,14 @@ namespace API.TrenAmbiental.Domain.Services
             var listaIdsPedidos = new List<int>();
             try
             {
-                var dataAtual = DateOnly.FromDateTime(DataHoraAtual.ObterDataHoraServidorWindows());
+                var dataAtual = DateOnly.FromDateTime(DataHoraAtual.Agora());
                 var dataAtualFormatada = $"{dataAtual.Year}-{dataAtual.Month}-{dataAtual.Day} 00:00:00";
                 listaIdsPedidos = await _pedidoRepository.ObterPedidosExpirados(dataAtualFormatada);
 
                 foreach (var idPedido in listaIdsPedidos)
                 {
                     idPedidoAtual = idPedido.ToString();
-                    await Task.Delay(120);
+
 
                     var finalizarPedido = new FinalizarPedidoModel
                     {
@@ -519,7 +516,8 @@ namespace API.TrenAmbiental.Domain.Services
                     };
 
                     var processadoComSucesso = await FinalizarPedido(finalizarPedido);
-                    if (processadoComSucesso) pedidosProcessados += 1;
+                    if (!processadoComSucesso) throw new InvalidOperationException();
+                    pedidosProcessados++;
                 }
 
                 _notificador.ApagarNotificacoes();

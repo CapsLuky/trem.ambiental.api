@@ -45,7 +45,7 @@ namespace API.TrenAmbiental.Domain.Services
                 if (ultimoIdInserido > 0)
                 {
                     var senhaCriptografada =
-                        _autenticacaoService.CriptografarSenha(ultimoIdInserido.ToString());
+                        _autenticacaoService.CriptografarSenha(_autenticacaoService.GerarSenhaAleatoria());
 
                     var resposta =
                         await _cadastroRepository.CadastrarPrimeiraSenha(usuario.Email, senhaCriptografada);

@@ -17,6 +17,5 @@ namespace API.TrenAmbiental.Domain.Services.Interfaces
         Task<List<PesagemHistoricoViewModel>> BuscarHistoricoPesagemList(int idUsuarioCliente);
         Task<List<PesagemHistoricoViewModel>> BuscarHistoricoPesagemPorDataList(PesagemFiltroHistoricoModel filtro);
         Task<int> BuscarPesoUsuario(PesoFiltroModel filtro);
-        bool ValidarAlgumaCoisa();
     }
 }

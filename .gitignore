@@ -338,3 +338,10 @@ ASALocalRun/
 
 # BeatPulse healthcheck temp database
 healthchecksdb
+.env
+node_modules/
+mail/
+photos/
+!demo/photos/
+!demo/photos/*.jpg
+test-results/

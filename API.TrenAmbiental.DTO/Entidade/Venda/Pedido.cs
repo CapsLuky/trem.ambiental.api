@@ -37,7 +37,6 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
         private void CalcularValorPedido()
         {
             ValorTotal = PedidoItems.Sum(p => p.CalcularValor());
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
         }
 
         public bool PedidoItemExistente(int idProduto)
@@ -104,35 +103,35 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
         public void TornarRascunho()
         {
             PedidoStatus = EPedidoStatus.Rascunho;
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+            DataUltimaAtualizacao = DataHoraAtual.Agora();
         }
 
         public void IniciarPedido()
         {
             PedidoStatus = EPedidoStatus.EmAberto;
-            DataPedido = DataHoraAtual.ObterDataHoraServidorWindows();
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+            DataPedido = DataHoraAtual.Agora();
+            DataUltimaAtualizacao = DataHoraAtual.Agora();
         }
 
         private void ExpirarPedido()
         {
             PedidoStatus = EPedidoStatus.Expirado;
-            DataFechamento = DataHoraAtual.ObterDataHoraServidorWindows();
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+            DataFechamento = DataHoraAtual.Agora();
+            DataUltimaAtualizacao = DataHoraAtual.Agora();
         }
 
         private void EntregarPedido()
         {
             PedidoStatus = EPedidoStatus.Entregue;
-            DataFechamento = DataHoraAtual.ObterDataHoraServidorWindows();
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+            DataFechamento = DataHoraAtual.Agora();
+            DataUltimaAtualizacao = DataHoraAtual.Agora();
         }
 
         private void CancelarPedido()
         {
             PedidoStatus = EPedidoStatus.Cancelado;
-            DataFechamento = DataHoraAtual.ObterDataHoraServidorWindows();
-            DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows();
+            DataFechamento = DataHoraAtual.Agora();
+            DataUltimaAtualizacao = DataHoraAtual.Agora();
         }
 
         public void MudarStatusDoPedido(EPedidoStatus pedidoStatus)
@@ -160,8 +159,8 @@ namespace API.TrenAmbiental.DTO.Entidade.Venda
                 var pedido = new Pedido
                 {
                     IdUsuario = idUsuario,
-                    DataCadastro = DataHoraAtual.ObterDataHoraServidorWindows(),
-                    DataUltimaAtualizacao = DataHoraAtual.ObterDataHoraServidorWindows()
+                    DataCadastro = DataHoraAtual.Agora(),
+                    DataUltimaAtualizacao = DataHoraAtual.Agora()
                 };
 
                 pedido.TornarRascunho();

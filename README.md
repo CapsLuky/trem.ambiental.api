@@ -1,198 +1,81 @@
-# 🌱 Tren Ambiental API
+# Trem Ambiental · recycling rewards API
 
-API RESTful desenvolvida em .NET Core para gerenciar um sistema de reciclagem gamificado, onde usuários ganham pontos ao doar materiais recicláveis e podem trocá-los por produtos no catálogo.
+Trem Ambiental connects the collection desk to a rewards store. An operator weighs recyclable material. A consumer spends the resulting points and collects the order at the desk. Both portals use Brazilian Portuguese.
 
-## 📋 Sobre o Projeto
+## Run the local demo
 
-O Tren Ambiental é uma plataforma que incentiva a reciclagem através de um sistema de pontuação. A API consumido por dois frontends distintos:
+Place these three repositories side by side with their original directory names. Run the following commands in `trem.ambiental.api` with Docker Compose v2 or later, a POSIX shell and OpenSSL.
 
-### 👥 Portal do Cliente
-- Visualização do catálogo de produtos disponíveis para troca
-- Acompanhamento de pontos acumulados
-- Histórico de doações e pesagens
-- Sistema de carrinho e pedidos
-- Ranking de usuários mais engajados
-
-### 🔧 Portal Administrativo
-- Gestão completa do catálogo de produtos
-- Controle de estoque e disponibilidade
-- Cadastro e configuração de tipos de materiais recicláveis
-- Definição de pontuação por quilo de cada material
-- Lançamento de pesagens e doações recebidas
-- Gerenciamento de pedidos e entregas
-- Relatórios e análises
-
-## 🏗️ Arquitetura
-
-O projeto segue os princípios de **Clean Architecture** e **Domain-Driven Design (DDD)**, organizado em camadas bem definidas:
-
-```
-API.TrenAmbiental/
-├── 0.WebApi/              # Camada de Apresentação
-│   └── API.TrenAmbiental.WebApi
-│       ├── Controllers/   # Endpoints da API
-│       ├── Configurations/# Configurações (Swagger, DI, etc)
-│       └── Bases/         # Controllers base
-│
-├── 1.DTO/                 # Camada de Transferência de Dados
-│   └── API.TrenAmbiental.DTO
-│       ├── Model/         # DTOs de entrada
-│       ├── ViewModel/     # DTOs de saída
-│       ├── Entidade/      # Entidades de domínio
-│       └── DomainObjects/ # Objetos de valor e interfaces
-│
-├── 2.Domain/              # Camada de Domínio
-│   └── API.TrenAmbiental.Domain
-│       └── Services/      # Regras de negócio
-│
-└── 3.Infrastructure/      # Camada de Infraestrutura
-    └── API.TrenAmbiental.Data.Mysql
-        ├── Repositories/  # Acesso a dados
-        └── Interfaces/    # Contratos de repositórios
+```sh
+./init-demo.sh
+docker compose up --build -d --wait
+docker compose ps
 ```
 
-### Padrões e Práticas Implementadas
+Open [the operator portal](http://localhost:4200), [the consumer portal](http://localhost:4201) or [API health](http://localhost:8080/health). MySQL has no published port. Nginx serves both SPAs, forwards `/api/` and reads the same photo volume as the API. All published ports bind to loopback.
 
-- **Repository Pattern**: Abstração da camada de acesso a dados
-- **Dependency Injection**: Inversão de controle e baixo acoplamento
-- **Service Layer**: Encapsulamento da lógica de negócio
-- **DTO Pattern**: Separação entre modelos de domínio e transferência
-- **Notification Pattern**: Tratamento centralizado de erros e validações
-- **JWT Authentication**: Autenticação stateless baseada em tokens
-- **API Versioning**: Versionamento de endpoints para evolução controlada
+The helper creates a private, ignored `.env` and preserves existing files. Alternatively copy `.env.example` and set every value before the first start. Use random alphanumeric database passwords, at least 32 random bytes for `JWT_SECRET` and distinct demo passwords of at least eight characters. Read the passwords locally from that file.
 
-## 🚀 Funcionalidades Principais
+| Account | Secret variable | Access |
+| --- | --- | --- |
+| admin@example.test | DEMO_ADMIN | 1 · administration, products, stock, ranking, weighings and orders |
+| operador@example.test | DEMO_OPERADOR | 2 · consumer registration, collection and fulfillment |
+| consumidor@example.test | DEMO_CONSUMIDOR | 3 · personal account, catalog, cart and order history |
+| parceiro@example.test | DEMO_PARCEIRO | 4 · partner portal features, weighing history and existing API order management |
+| bruno@example.test | DEMO_BRUNO | 3 · second consumer for ownership and concurrency tests |
 
-### Autenticação e Autorização
-- Login com JWT (JSON Web Token)
-- Recuperação e redefinição de senha
-- Controle de acesso baseado em roles (perfis)
-- Tokens com expiração configurável
+Only roles 1 and 2 can sign in to the operator portal. A consumer cannot change another account or finalize an order. The server checks role claims and record ownership independently of route guards.
 
-### Gestão de Usuários
-- Cadastro de clientes e administradores
-- Perfis diferenciados (Cliente, Administrador, etc)
-- Ativação/desativação de contas
+## Try the exchange
 
-### Sistema de Pontuação
-- Cálculo automático de pontos por material reciclado
-- Consulta de saldo de pontos
-- Histórico de pontuações
-- Ranking mensal de usuários
+Start with a fresh demo. Sign in as Marina in the consumer portal and as Caio in a separate operator session. Select **Plástico PET**, search for **Marina** and enter **5** kg. Confirm the weighing. Reload the consumer home page. The balance increases from 120 to 220 points. Order one **Garrafa térmica** for 150 points. The new balance is 70 and stock drops from 10 to 9. Select the order number in the operator list, choose **Entregue** and finish the order. Check **Meus pedidos** and the balance again.
 
-### Pesagem e Coleta
-- Registro de materiais recebidos
-- Conversão automática de peso em pontos
-- Histórico de pesagens por usuário
-- Tipos de materiais configuráveis
+## Design and data
 
-### Catálogo de Produtos
-- CRUD completo de produtos
-- Upload de imagens
-- Controle de estoque
-- Produtos ativos/inativos
-- Alertas de estoque baixo
+The .NET 10 solution uses ASP.NET Core controllers, Domain services, DTO entities and Dapper repositories over MySqlConnector. Newtonsoft.Json preserves the existing wire format. `global.json` selects a stable .NET 10 SDK. MySQL 8.4 runs `db/01-schema.sql` and `db/02-demo.sql` when its data directory is empty. All identities are fictitious. The API initializes null demo passwords with BCrypt and copies missing JPEG files on startup. Photo sources are listed in [demo/photos.txt](demo/photos.txt).
 
-### Sistema de Pedidos (Carrinho)
-- Carrinho de compras com pontos
-- Validação de saldo antes da finalização
-- Histórico de pedidos
-- Status de pedidos (Pendente, Aprovado, Entregue, etc)
-- Expiração automática de pedidos não finalizados
-- Gestão administrativa de pedidos
+The monthly ranking view reads uncancelled weighings. Available points equal valid credits less orders in states 1, 2 and 3. Status codes are 0 draft, 1 open, 2 legacy reversal, 3 delivered, 4 cancelled and 5 expired. Checkout reduces stock once. Cancellation and expiry restore it. The action filter shares a connection and transaction across repositories and commits only successful operations. A row lock on the draft status serializes mutations across API instances. This deliberately limits write throughput in the demo. Review lock granularity before scaling.
 
-## 🛠️ Tecnologias Utilizadas
+| HTTP contract under /api/v1 | Purpose |
+| --- | --- |
+| POST Autenticacao/login | Send email and senha. Use payload.accessToken as a Bearer token. |
+| POST Cadastro/usuario, PUT Cadastro/usuario/atualizarCadastro | Register and complete an account |
+| POST Pesagem/HistoricoPesagem | Send idUsuarioCliente, idReciclavel and peso. The server derives the operator and points. |
+| GET Pontuacao/Saldo?idUsuario=3 | Read the available balance |
+| GET Catalogo/produto/app | Read active rewards |
+| POST Carrinho/enviarItemParaCarrinho | Send idUsuario, idProduto and quantidade |
+| POST Carrinho/iniciarPedido?idUsuario=3 | Check out the current draft |
+| GET Carrinho/obterTodosOsPedidos, POST Carrinho/finalizarPedido | Inspect orders and submit idPedido and pedidoStatus |
+| GET Carrinho/historicoDePedido/3 | Read personal order history |
 
-- **.NET Core 3.1+** - Framework principal
-- **ASP.NET Core Web API** - Construção da API RESTful
-- **MySQL** - Banco de dados relacional
-- **Dapper** - Micro ORM para acesso a dados
-- **JWT Bearer** - Autenticação e autorização
-- **Swagger/OpenAPI** - Documentação interativa da API
-- **NLog** - Sistema de logging
-- **Newtonsoft.Json** - Serialização JSON
-- **API Versioning** - Versionamento de endpoints
+Inspect `success`, `payload` and `messages`. Business rejection can return a false payload with a warning. Errors include `errors` and the legacy `erro` alias. Authorization failures use HTTP 401 or 403.
 
-## 📦 Estrutura de Dependências
+## Configuration and safety
 
-```
-WebApi → Domain → DTO
-  ↓        ↓
-Infrastructure
+Compose maps `MYSQL_PASSWORD` to the application connection string and keeps `MYSQL_ROOT_PASSWORD` in the database service. The API reads `ConnectionStrings__BaseTremAmbiental`, `AppSettings__Secret`, `AppSettings__CaminhoFotos` and `PORTAL_URL`. For a standalone API supply these variables, initialize a private MySQL database with the schema, then run `dotnet run --project API.TrenAmbiental.WebApi`. Compose supplies the demo files and settings automatically.
+
+With `Demo__Enabled=true`, mail stays in the API container under `/mail`. Use `docker compose exec api ls /mail` and open the appropriate .eml privately. First access and recovery send a 20-minute reset link. Changing the password invalidates existing links. Outside demo mode SMTP is opt-in via `Smtp__Host`, `Smtp__Port`, `Smtp__From`, `Smtp__User` and `Smtp__Password`. Without a host mail stays local.
+
+Before any public release, rotate the historical SMTP, JWT and database credentials and review existing Git history, including removed Node diagnostic reports. Deleting a file from the working tree leaves earlier revisions intact. Never publish the local environment, mail, tokens or test database. Configure HTTPS and production secret storage separately.
+
+## Verification
+
+Use Node 22.23.2 for the browser and API tests. Run from this directory.
+
+```sh
+dotnet build -c Release
+dotnet test -c Release
+npm ci --prefix tests
+(cd tests && npx playwright install chromium)
+npm --prefix tests run portfolio
+npm --prefix tests run integration
+node --env-file=.env tests/first-access.mjs
 ```
 
-## 🔐 Segurança
+The integration suite uses Bruno, including two simultaneous checkouts, stock and balance failures, cancellation, expiry and role boundaries. It creates historical orders and runs the expiry job. The first-access test registers a temporary example.test account and removes it afterwards. The Playwright script uses real sessions, checks the API and MySQL and writes desktop and mobile PNGs into both sibling repositories. It consumes the initial demo balance. Run these scripts only on disposable demo data.
 
-- Autenticação JWT com chave secreta configurável
-- Autorização baseada em roles
-- Validação de modelos em todos os endpoints
-- CORS configurável
-- HTTPS recomendado para produção
-- Tokens de recuperação de senha com expiração
+Use `docker compose down` to stop while keeping data. To repeat the scenario without deleting existing volumes, stop the original stack and set `COMPOSE_PROJECT_NAME` to a new value for both Compose and test commands. Existing volumes retain passwords and uploads across rebuilds. Changing .env alone does not rotate them.
 
-## 📊 Endpoints Principais
+## Gallery
 
-### Autenticação
-- `POST /api/v1/Autenticacao/login` - Login de usuário
-- `POST /api/v1/Autenticacao/login/alterarsenha` - Alterar senha
-- `GET /api/v1/Autenticacao/login/recriarSenha/{email}` - Recuperar senha
-- `POST /api/v1/Autenticacao/login/redefinirSenha` - Redefinir senha com token
-
-### Cadastro
-- `POST /api/v1/Cadastro` - Criar novo usuário
-- `GET /api/v1/Cadastro/{id}` - Buscar usuário
-- `PUT /api/v1/Cadastro` - Atualizar usuário
-
-### Catálogo
-- `GET /api/v1/Catalogo` - Listar produtos
-- `POST /api/v1/Catalogo` - Criar produto
-- `PUT /api/v1/Catalogo` - Atualizar produto
-- `DELETE /api/v1/Catalogo/{id}` - Remover produto
-
-### Pesagem
-- `POST /api/v1/Pesagem` - Registrar pesagem
-- `GET /api/v1/Pesagem/historico/{idUsuario}` - Histórico de pesagens
-
-### Pontuação
-- `POST /api/v1/Pontuacao` - Consultar pontuação
-- `GET /api/v1/Pontuacao/Saldo` - Consultar saldo
-- `GET /api/v1/Pontuacao/BuscarRanking` - Ranking de usuários
-
-### Carrinho/Pedidos
-- `GET /api/v1/Carrinho/meuCarrinho/{idUsuario}` - Obter carrinho
-- `POST /api/v1/Carrinho/AdicionarItem` - Adicionar item
-- `POST /api/v1/Carrinho/finalizarPedido` - Finalizar pedido
-- `GET /api/v1/Carrinho/historicoDePedido/{idUsuario}` - Histórico
-
-## ⚙️ Configuração e Instalação
-
-### Pré-requisitos
-- .NET Core SDK 3.1 ou superior
-- MySQL Server 5.7+
-- Visual Studio 2019+ ou VS Code
-
-### Passos para Execução
-
-### Roles (Perfis)
-- `1`: Administrador Master
-- `2`: Administrador
-- `3`: Operador
-- `4`: Cliente
-
-## 🧪 Testes
-
-O projeto está estruturado para facilitar a implementação de testes:
-- Injeção de dependências permite mock de serviços
-- Separação clara de responsabilidades
-- Interfaces bem definidas para cada camada
-
-
----
-
-## 📞 Contato
-
-Para mais informações sobre este projeto, entre em contato:
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lucianorodriguess/)
-
----
+See the [operator journey](../trem.ambiental.operador.web/docs/portfolio/) and [consumer journey](../trem.ambiental.consumidor.web/docs/portfolio/) in the sibling checkouts.

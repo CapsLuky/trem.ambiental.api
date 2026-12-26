@@ -13,17 +13,17 @@ namespace API.TrenAmbiental.DTO.Model.Pesagem
         public int Ponto { get; set; }
         public DateTime DataLancamento { get; private set; }
         public bool Cancelado { get; set; }
-        public DateTime DataCancelado { get; private set; }
+        public DateTime? DataCancelado { get; private set; }
 
         public void SetarDataDeLancamento()
         {
-            var data = DataHoraAtual.ObterDataHoraServidorWindows();
+            var data = DataHoraAtual.Agora();
             DataLancamento = data;
         }
 
         public void SetarDataDeCancelamento()
         {
-            var data = DataHoraAtual.ObterDataHoraServidorWindows();
+            var data = DataHoraAtual.Agora();
             DataCancelado = data;
         }
     }

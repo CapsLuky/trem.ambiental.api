@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using API.TrenAmbiental.Data.Mysql.Interfaces;
 using API.TrenAmbiental.DTO.Entidade.Pontuacao;
 using API.TrenAmbiental.DTO.Model.Pesagem;
-using Microsoft.Extensions.Configuration;
 
 namespace API.TrenAmbiental.Data.Mysql.Repositories
 {
     public class PontuacaoRepository : BaseRepository, IPontuacaoRepository
     {
-        public PontuacaoRepository(IConfiguration config) : base(config)
+        public PontuacaoRepository(DatabaseSession config) : base(config)
         {
         }
 
@@ -53,8 +52,8 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<List<PosicaoRanking>> BuscarPosicaoRanking(int mes, int ano)
         {
             const string sql = @"SELECT 
-	                            (@row_number := @row_number + 1) AS `Posicao`, t.IdUsuario
-                                FROM `Ranking` AS t, (SELECT @row_number := 0) r
+	                            ROW_NUMBER() OVER (ORDER BY Pontos DESC, IdUsuario) AS `Posicao`, t.IdUsuario
+                                FROM `Ranking` AS t
                                 WHERE 
 	                                 (MONTH(t.DataAtualizacao) = @mes AND YEAR(t.DataAtualizacao) = @ano)
                                 ORDER BY Pontos DESC ";
@@ -66,10 +65,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<List<Ranking>> BuscarRanking()
         {
             const string sql =
-                @"SELECT U.Id AS IdUsuario, U.Nome AS NomeUsuario, U.Email, Pontos, DataAtualizacao From Ranking
+                @"SELECT Ranking.Id, U.Id AS IdUsuario, U.Nome AS NomeUsuario, U.Email, Pontos, DataAtualizacao From Ranking
                                  INNER JOIN Usuario as U ON U.Id = Ranking.IdUsuario
                                  WHERE U.IdValorPerfil <> 4
-                                 ORDER BY MONTH(DataAtualizacao) DESC, Pontos DESC";
+                                 ORDER BY YEAR(DataAtualizacao) DESC, MONTH(DataAtualizacao) DESC, Pontos DESC";
 
             var ranking = await QueryAsync<Ranking>(sql, new { });
             return ranking.ToList();
@@ -85,25 +84,5 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
             return await QueryFirstOrDefaultAsync<Ranking>(sql, new { idUsuario, mes, ano });
         }
 
-        public async Task<bool> AtualizarRanking(Ranking ranking)
-        {
-            const string sql = @"UPDATE Ranking
-                                 SET IdUsuario = @IdUsuario, 
-                                     Pontos = @Pontos, 
-                                     DataAtualizacao = @DataAtualizacao
-                                 WHERE Id = @Id";
-
-            var linhasAfetadas = await ExecuteAsync(sql, ranking);
-            return linhasAfetadas > 0;
-        }
-
-        public async Task<bool> AdicionarRanking(Ranking ranking)
-        {
-            const string sql = @"INSERT INTO Ranking (IdUsuario, Pontos, DataAtualizacao)
-                                    VALUE (@IdUsuario, @Pontos, @DataAtualizacao)";
-
-            var linhasAfetadas = await ExecuteAsync(sql, ranking);
-            return linhasAfetadas > 0;
-        }
     }
 }

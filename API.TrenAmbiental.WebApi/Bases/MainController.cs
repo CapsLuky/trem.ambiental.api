@@ -2,6 +2,9 @@
 using API.TrenAmbiental.DTO.DomainObjects;
 using API.TrenAmbiental.DTO.Enum;
 using Microsoft.AspNetCore.Mvc;
+using API.TrenAmbiental.Data.Mysql.Repositories;
+using Microsoft.Extensions.DependencyInjection;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace API.TrenAmbiental.WebApi.Bases
@@ -16,6 +19,9 @@ namespace API.TrenAmbiental.WebApi.Bases
             _notificador = notificador;
         }
 
+        protected int CurrentId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        protected bool OtherConsumer(int id) => User.IsInRole("3") && CurrentId != id;
+
         protected bool OperacaoValida()
         {
             return !_notificador.TemNotificacao(ETipoNotificacao.error.ToString());
@@ -23,10 +29,12 @@ namespace API.TrenAmbiental.WebApi.Bases
 
         protected ActionResult CustomResponse(object result = null)
         {
+            if (result is false) HttpContext.RequestServices.GetRequiredService<DatabaseSession>().Failed = true;
             if (OperacaoValida())
                 return Ok(new
                 {
                     success = true,
+                    errors = System.Array.Empty<Notificacao>(),
                     payload = result,
                     messages = _notificador.ObterNotificacoes()
                 });
@@ -39,6 +47,8 @@ namespace API.TrenAmbiental.WebApi.Bases
             var result = new
             {
                 success = false,
+                messages = _notificador.ObterNotificacoes(),
+                errors = _notificador.ObterNotificacoes(),
                 erro = _notificador.ObterNotificacoes()
             };
 
@@ -59,7 +69,7 @@ namespace API.TrenAmbiental.WebApi.Bases
             var erros = ModelState.Values.SelectMany(e => e.Errors);
             foreach (var erro in erros)
             {
-                var errorMgs = erro.Exception == null ? erro.ErrorMessage : erro.Exception.Message;
+                var errorMgs = erro.Exception == null ? erro.ErrorMessage : "Valor inválido.";
                 NotificarErro("Erro", errorMgs);
             }
         }

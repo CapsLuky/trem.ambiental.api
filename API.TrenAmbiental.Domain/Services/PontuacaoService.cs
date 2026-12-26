@@ -109,7 +109,7 @@ namespace API.TrenAmbiental.Domain.Services
         {
             try
             {
-                var dataAtual = DataHoraAtual.ObterDataHoraServidorWindows();
+                var dataAtual = DataHoraAtual.Agora();
 
                 if (mesAnterior) dataAtual = dataAtual.AddMonths(-1);
 
@@ -147,38 +147,5 @@ namespace API.TrenAmbiental.Domain.Services
             }
         }
 
-        public async Task<bool> AtualizarRanking(Ranking ranking)
-        {
-            try
-            {
-                return await _pontuacaoRepository.AtualizarRanking(ranking);
-            }
-            catch (Exception e)
-            {
-                _notificador.Handle(new Notificacao("Erro", "Tivemos um problema ao atualizar ranking",
-                    ETipoNotificacao.error.ToString()));
-                _logger.LogError($"Erro ao atualizar ranking, idUsuario: {ranking.IdUsuario}, " +
-                                 $"datahora: {ranking.DataAtualizacao}, " +
-                                 $"pontos: {ranking.Pontos}. {e.Message}", e);
-                return false;
-            }
-        }
-
-        public async Task<bool> AdicionarRanking(Ranking ranking)
-        {
-            try
-            {
-                return await _pontuacaoRepository.AdicionarRanking(ranking);
-            }
-            catch (Exception e)
-            {
-                _notificador.Handle(new Notificacao("Erro", "Tivemos um problema ao adicionar ranking",
-                    ETipoNotificacao.error.ToString()));
-                _logger.LogError($"Erro ao adicionar ranking, idUsuario: {ranking.IdUsuario}, " +
-                                 $"datahora: {ranking.DataAtualizacao}, " +
-                                 $"pontos: {ranking.Pontos}. {e.Message}", e);
-                return false;
-            }
-        }
     }
 }

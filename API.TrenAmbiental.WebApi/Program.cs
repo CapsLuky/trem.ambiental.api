@@ -40,7 +40,7 @@ namespace API.TrenAmbiental.WebApi
                 .ConfigureLogging(logging =>
                 {
                     logging.ClearProviders();
-                    logging.SetMinimumLevel(LogLevel.Trace);
+                    logging.SetMinimumLevel(LogLevel.Warning);
                 })
                 .UseNLog(); // NLog: Setup NLog for Dependency injection
     }

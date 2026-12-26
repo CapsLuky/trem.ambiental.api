@@ -4,13 +4,12 @@ using System.Threading.Tasks;
 using API.TrenAmbiental.Data.Mysql.Interfaces;
 using API.TrenAmbiental.DTO.Model.Pesagem;
 using API.TrenAmbiental.DTO.ViewModel.Pesagem;
-using Microsoft.Extensions.Configuration;
 
 namespace API.TrenAmbiental.Data.Mysql.Repositories
 {
     public class PesagemRepository : BaseRepository, IPesagemRepository
     {
-        public PesagemRepository(IConfiguration config) : base(config)
+        public PesagemRepository(DatabaseSession config) : base(config)
         {
         }
 
@@ -49,21 +48,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<List<PesquisaUsuarioViewModel>> PesquisarUsuario(string textoPesquisa)
         {
-            int id;
-            string sql;
-
-            bool numero = int.TryParse(textoPesquisa, out id);
-
-            if (numero)
-            {
-                sql = $"SELECT Id, Nome, Email FROM Usuario WHERE Id = {id} AND Ativo = {1}";
-            }
-            else
-            {
-                sql = $"SELECT Id, Nome, Email FROM Usuario WHERE Nome LIKE '%{textoPesquisa}%' OR Email LIKE '%{textoPesquisa}%' AND Ativo = {1} LIMIT 5";
-            }
-
-            var resposta = await QueryAsync<PesquisaUsuarioViewModel>(sql, new { });
+            const string sql = @"SELECT Id, Nome, Email, Apelido FROM Usuario WHERE Ativo = 1
+                AND (Id = @id OR Nome LIKE @term OR Email LIKE @term) ORDER BY Nome LIMIT 5";
+            int.TryParse(textoPesquisa, out var id);
+            var resposta = await QueryAsync<PesquisaUsuarioViewModel>(sql, new { id, term = $"%{textoPesquisa}%" });
             return resposta.ToList();
         }
 
@@ -84,7 +72,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                                  SET 
                                     Cancelado = @Cancelado,
                                     DataCancelado = @DataCancelado
-                                 WHERE Id = @Id";
+                                 WHERE Id = @Id AND Cancelado=0";
 
             var linhasAfetadas = await ExecuteAsync(sql, pesagemLancamento);
 

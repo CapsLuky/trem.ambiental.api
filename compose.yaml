@@ -1,0 +1,54 @@
+name: trem-ambiental
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      TZ: America/Sao_Paulo
+      MYSQL_DATABASE: trem
+      MYSQL_USER: trem
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes:
+      - data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -utrem trem -e "SELECT Id FROM Pedido LIMIT 1"']
+      interval: 4s
+      retries: 30
+  api:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      ConnectionStrings__BaseTremAmbiental: 'Server=mysql;Database=trem;User ID=trem;Password=${MYSQL_PASSWORD:?};AllowPublicKeyRetrieval=True'
+      AppSettings__Secret: ${JWT_SECRET:?}
+      AppSettings__CaminhoFotos: /photos
+      PORTAL_URL: http://localhost:4201
+      Demo__Enabled: "true"
+      Demo__Mailbox: /mail
+      Demo__admin: ${DEMO_ADMIN:?}
+      Demo__operador: ${DEMO_OPERADOR:?}
+      Demo__consumidor: ${DEMO_CONSUMIDOR:?}
+      Demo__parceiro: ${DEMO_PARCEIRO:?}
+      Demo__bruno: ${DEMO_BRUNO:?}
+    volumes: ["photos:/photos"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 5s
+      retries: 20
+  operador:
+    build: ../trem.ambiental.operador.web
+    ports: ["127.0.0.1:4200:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: ["photos:/usr/share/nginx/html/assets/foto-produtos:ro"]
+  consumidor:
+    build: ../trem.ambiental.consumidor.web
+    ports: ["127.0.0.1:4201:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: ["photos:/usr/share/nginx/html/assets/foto-produtos:ro"]
+volumes:
+  data:
+  photos:

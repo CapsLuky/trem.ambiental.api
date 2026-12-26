@@ -26,28 +26,12 @@ namespace API.TrenAmbiental.WebApi
         public void ConfigureServices(IServiceCollection services)
         {
             services.ResolverDependencias();
-            services.AddControllers();
-
-            //Suprimindo a validação automática da viewmodel, para personalizar a nossa resposta.
-            services.Configure<ApiBehaviorOptions>(options => { options.SuppressModelStateInvalidFilter = true; });
-
-            services.AddCors(options =>
-            {
-                options.AddPolicy("CorsPolicy", builder => builder.AllowAnyOrigin()
-                    .AllowAnyMethod()
-                    .AllowAnyHeader());
-            });
-
-            // services.AddControllers().AddJsonOptions(x =>
-            //     x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
-
-            //DOTNET 6
-            // services.AddControllers().AddJsonOptions(x =>
-            //     x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
-
-            services.AddControllers().AddNewtonsoftJson(options =>
-                options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore
-            );
+            services.AddHealthChecks();
+            services.AddScoped<Data.Mysql.Repositories.DatabaseSession>();
+            services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
+            services.AddControllers(options => options.Filters.Add<Bases.TransactionFilter>())
+                .AddNewtonsoftJson(options =>
+                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);
 
             #region Token JWT
 
@@ -55,7 +39,8 @@ namespace API.TrenAmbiental.WebApi
             services.Configure<AppSettings>(appSettingsSection);
 
             var appSettings = appSettingsSection.Get<AppSettings>();
-            var key = Encoding.ASCII.GetBytes(appSettings.Secret);
+            if (appSettings.Secret?.Length is null or < 32) throw new System.InvalidOperationException("Set AppSettings__Secret (32+ characters)");
+            var key = Encoding.UTF8.GetBytes(appSettings.Secret);
 
             services.AddAuthentication(x =>
             {
@@ -74,7 +59,7 @@ namespace API.TrenAmbiental.WebApi
                     ValidateIssuer = true,
                     ValidIssuer = appSettings.Emissor,
 
-                    ValidateAudience = false // ValidateAudience = true,
+                    ValidateAudience = true, ValidAudience = appSettings.ValidoEm
                     //ValidAudience = appSettings.ValidoEm,
                 };
             });
@@ -105,6 +90,7 @@ namespace API.TrenAmbiental.WebApi
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IApiVersionDescriptionProvider provider)
         {
+            Demo.Initialize(Configuration);
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -112,7 +98,6 @@ namespace API.TrenAmbiental.WebApi
             }
 
             //app.UseHttpsRedirection();
-            app.UseCors("CorsPolicy");
 
             app.UseRouting();
 
@@ -120,7 +105,7 @@ namespace API.TrenAmbiental.WebApi
             app.UseAuthorization();
 
 
-            app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
+            app.UseEndpoints(endpoints => { endpoints.MapHealthChecks("/health"); endpoints.MapControllers(); });
         }
     }
 }

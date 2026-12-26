@@ -1,17 +1,10 @@
-﻿using System;
+using System;
 
 namespace API.TrenAmbiental.DTO.DomainObjects;
 
 public static class DataHoraAtual
 {
-    public static DateTime ObterDataHoraServidorWindows()
-    {
-        return TimeZoneInfo.ConvertTime(DateTime.Now,
-            TimeZoneInfo.FindSystemTimeZoneById("E. South America Standard Time"));
-    }
+    private static readonly TimeZoneInfo TimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
 
-    public static DateTime ObterDataHoraServidorLinux()
-    {
-        throw new NotImplementedException();
-    }
+    public static DateTime Agora() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZone);
 }

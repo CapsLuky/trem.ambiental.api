@@ -20,7 +20,7 @@ namespace API.TrenAmbiental.Domain.Services
 {
     public class CatalogoService : ICatalogoService
     {
-        private static AppSettings _appSettings;
+        private readonly AppSettings _appSettings;
         private readonly INotificador _notificador;
         private readonly ILogger<CatalogoService> _logger;
         private readonly ICatalogoRepository _catalogoRepository;
@@ -159,7 +159,12 @@ namespace API.TrenAmbiental.Domain.Services
         {
             try
             {
+                if (uploadImagemModel.File is not [0xff, 0xd8, 0xff, ..] ||
+                    uploadImagemModel.File.Length > 5 * 1024 * 1024 ||
+                    await _catalogoRepository.ObterProdutoPorId(uploadImagemModel.IdProduto) == null)
+                    return false;
                 var caminhoFotos = _appSettings.CaminhoFotos;
+                Directory.CreateDirectory(caminhoFotos);
                 var filePath = Path.Combine(caminhoFotos, uploadImagemModel.IdProduto + ".jpg");
                 await File.WriteAllBytesAsync(filePath, uploadImagemModel.File);
                 return true;
@@ -193,7 +198,7 @@ namespace API.TrenAmbiental.Domain.Services
 
                 if (produto == null) return null;
 
-                if (!produto.PossuiEstoque(quantidade))
+                if (!produto.Ativo || quantidade <= 0 || !produto.PossuiEstoque(quantidade))
                 {
                     _notificador.Handle(new Notificacao("", $"{produto.Nome} com estoque insuficiente",
                         ETipoNotificacao.warning.ToString()));

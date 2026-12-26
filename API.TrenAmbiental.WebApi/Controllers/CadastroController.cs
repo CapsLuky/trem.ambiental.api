@@ -16,7 +16,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
     [Route("api/v{version:apiVersion}/[controller]")]
     public class CadastroController : MainController
     {
-        private static ICadastroService _cadastroService;
+        private readonly ICadastroService _cadastroService;
 
         public CadastroController(ICadastroService cadastroService,
             INotificador notificador) : base(notificador)
@@ -32,6 +32,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         {
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
+            if (User.IsInRole("2") && (int)usuario.IdValorPerfil is not (0 or 3)) return Forbid();
             
             var resultado = await _cadastroService.InserirUsuario(usuario);
 
@@ -46,6 +47,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         {
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
+            if (User.IsInRole("2") && (usuario.IdValorPerfil != 3 || (await _cadastroService.BuscarUsuario(usuario.Id))?.IdValorPerfil != 3)) return Forbid();
             
             var resultado = await _cadastroService.AtualizarUsuario(usuario);
 
@@ -61,6 +63,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         {
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
+            if (User.IsInRole("2") && (usuario.Perfil?.Valor != 3 || (await _cadastroService.BuscarUsuario(usuario.Id))?.IdValorPerfil != 3)) return Forbid();
             
             var resultado = await _cadastroService.AtualizarParcialUsuario(usuario);
             if (resultado) return CustomResponse();
@@ -88,6 +91,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpGet("usuario/{id:int}")]
         public async Task<ActionResult<UsuarioInfoViewModel>> BuscarUsuario(int id)
         {
+            if (OtherConsumer(id)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
             
@@ -102,6 +106,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpGet("usuario/BuscarDadosAtualizacaoCadastro/{idUsuario:int}")]
         public async Task<ActionResult<AtualizacaoCadastralViewModel>> BuscarDadosAtualizacaoCadastro(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
@@ -113,6 +118,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpPut("usuario/atualizarCadastro")]
         public async Task<ActionResult<bool>> AtualizarCadastro([FromBody] AtualizacaoCadastralViewModel usuario)
         {
+            if (OtherConsumer(usuario?.idUsuario ?? 0)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
@@ -223,6 +229,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpPatch("endereco")]
         public async Task<ActionResult<bool>> AtualizarEndereco([FromBody] EnderecoModel endereco)
         {
+            if (OtherConsumer(endereco?.IdUsuario ?? 0)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
             
@@ -274,6 +281,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpGet("usuario/completarCadastro/{idUsuario:int}")]
         public async Task<ActionResult<bool>> PrecisaCompletarCadastro(int idUsuario)
         {
+            if (OtherConsumer(idUsuario)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
@@ -285,6 +293,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
         [HttpPatch("usuario/atualizarParametro")]
         public async Task<ActionResult<bool>> AtualizarParametroUsuario([FromBody] ParametroUsuarioModel parametro)
         {
+            if (OtherConsumer(parametro?.IdUsuario ?? 0)) return Forbid();
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 

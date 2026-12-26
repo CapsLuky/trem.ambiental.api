@@ -15,8 +15,8 @@ namespace API.TrenAmbiental.WebApi.Controllers
     [Route("api/v{version:apiVersion}/[controller]")]
     public class AutenticacaoController : MainController
     {
-        private static IAutenticacaoService _autenticacaoService;
-        private static AppSettings _appSettings;
+        private readonly IAutenticacaoService _autenticacaoService;
+        private readonly AppSettings _appSettings;
 
         public AutenticacaoController(IAutenticacaoService autenticacaoService,
             IOptions<AppSettings> appSettings,
@@ -60,6 +60,7 @@ namespace API.TrenAmbiental.WebApi.Controllers
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
+            if (altSenha.Email != User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value) return Forbid();
             var usuarioSenhaValido = await _autenticacaoService.ChecarUsuarioSenha(altSenha.Email, altSenha.SenhaAtual);
             if (!usuarioSenhaValido)
             {
@@ -79,13 +80,9 @@ namespace API.TrenAmbiental.WebApi.Controllers
                 return CustomResponse(ModelState);
 
             var usuarioInfo = await _autenticacaoService.BuscarInfoUsuario(email);
-            if (usuarioInfo == null) return CustomResponse();
+            if (usuarioInfo == null || !await _autenticacaoService.ChecarUsuarioAtivo(email)) return CustomResponse();
 
-            var novaSenha = _autenticacaoService.GerarSenhaAleatoria();
-            var novaSenhaObj = new AlterarSenhaModel
-                { Email = email, SenhaAtual = "", SenhaNova = novaSenha, TokenRedefinirSenha = "" };
-            var senhaAlterada = await _autenticacaoService.AlterarSenha(novaSenhaObj);
-            if (senhaAlterada) _autenticacaoService.EnviarEmailComNovaSenha(email, novaSenha);
+            await _autenticacaoService.EnviarEmailComTokenParaResetarSenha(email);
             return CustomResponse();
         }
         
@@ -97,12 +94,12 @@ namespace API.TrenAmbiental.WebApi.Controllers
                 return CustomResponse(ModelState);
 
             var usuarioInfo = await _autenticacaoService.BuscarInfoUsuario(email);
-            if (usuarioInfo == null)
+            if (usuarioInfo == null || !await _autenticacaoService.ChecarUsuarioAtivo(email))
             {
                 return CustomResponse();
             }
 
-            _autenticacaoService.EnviarEmailComTokenParaResetarSenha(email);
+            await _autenticacaoService.EnviarEmailComTokenParaResetarSenha(email);
 
             return CustomResponse();
         }
@@ -112,12 +109,12 @@ namespace API.TrenAmbiental.WebApi.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpGet("login/validarToken/{token:required}")]
-        public ActionResult<string> ValidarToken(string token)
+        public async Task<ActionResult<string>> ValidarToken(string token)
         {
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
 
-            var tokenValido = _autenticacaoService.ValidarToken(token);
+            var tokenValido = await _autenticacaoService.ValidarToken(token);
 
             return CustomResponse(tokenValido);
         }
@@ -129,9 +126,9 @@ namespace API.TrenAmbiental.WebApi.Controllers
             if (!ModelState.IsValid)
                 return CustomResponse(ModelState);
             
-            var tokenValido = _autenticacaoService.ValidarToken(altSenha.TokenRedefinirSenha);
+            var tokenValido = await _autenticacaoService.ValidarToken(altSenha.TokenRedefinirSenha);
 
-            if (string.IsNullOrEmpty(tokenValido)) return CustomResponse(false);
+            if (string.IsNullOrEmpty(tokenValido) || tokenValido != altSenha.Email || string.IsNullOrWhiteSpace(altSenha.SenhaNova)) return CustomResponse(false);
             
             var senhaAlterada = await _autenticacaoService.AlterarSenha(altSenha);
             return CustomResponse(senhaAlterada);

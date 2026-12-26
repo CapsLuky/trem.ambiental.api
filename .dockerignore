@@ -1,0 +1,14 @@
+.git
+.env*
+**/bin
+**/obj
+**/mail
+**/node_modules
+tests
+**/*.log
+TremAmbiental.Tests
+db
+README.md
+AGENTS.md
+docs
+RELATORIO.md

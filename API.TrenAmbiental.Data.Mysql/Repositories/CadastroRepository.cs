@@ -7,13 +7,12 @@ using API.TrenAmbiental.DTO.Enum;
 using API.TrenAmbiental.DTO.Model;
 using API.TrenAmbiental.DTO.Model.Cadastro;
 using API.TrenAmbiental.DTO.ViewModel.Cadastro;
-using Microsoft.Extensions.Configuration;
 
 namespace API.TrenAmbiental.Data.Mysql.Repositories
 {
     public class CadastroRepository : BaseRepository, ICadastroRepository
     {
-        public CadastroRepository(IConfiguration config) : base(config)
+        public CadastroRepository(DatabaseSession config) : base(config)
         {
         }
 
@@ -84,12 +83,12 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<UsuarioInfoViewModel> BuscarUsuarioPorId(int id)
         {
             var sql =
-                @$"SELECT U.Id, U.Nome, Apelido, Email, Idade, G.Nome AS Genero, IdGenero, P.NomePerfil AS Perfil, IdValorPerfil FROM Usuario AS U
+                @"SELECT U.Id, U.Nome, Apelido, Email, Idade, G.Nome AS Genero, IdGenero, P.NomePerfil AS Perfil, IdValorPerfil FROM Usuario AS U
                          LEFT JOIN Genero G ON U.IdGenero = G.Id
-                         INNER JOIN Perfil P ON U.IdValorPerfil = P.Id 
-                         WHERE U.Id = {id}";
+                         INNER JOIN Perfil P ON U.IdValorPerfil = P.Valor
+                         WHERE U.Id = @id";
 
-            var resposta = await QueryFirstOrDefaultAsync<UsuarioInfoViewModel>(sql, new { });
+            var resposta = await QueryFirstOrDefaultAsync<UsuarioInfoViewModel>(sql, new { id });
             return resposta;
         }
 
@@ -99,7 +98,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                 @"SELECT U.Id, U.Nome, Apelido, Email, Idade, G.Nome AS Genero, IdGenero, P.NomePerfil AS Perfil, IdValorPerfil 
                     FROM Usuario AS U
                     LEFT JOIN Genero G ON U.IdGenero = G.Id
-                    INNER JOIN Perfil P ON U.IdValorPerfil = P.Id 
+                    INNER JOIN Perfil P ON U.IdValorPerfil = P.Valor
                     WHERE U.Email = @email";
 
             var resposta = await QueryFirstOrDefaultAsync<UsuarioInfoViewModel>(sql, new { email });
@@ -267,7 +266,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<bool> AtualizarParametroUsuario(ParametroUsuarioModel parametro)
         {
             var linhasAfetadas = 0;
-            const string sqlCheck = @"SELECT COUNT(Id) FROM UsuarioParametro WHERE IdUsuario = @idUsuario";
+            const string sqlCheck = @"SELECT COUNT(Id) FROM UsuarioParametro WHERE IdUsuario = @idUsuario AND Parametro = @parametro";
 
             const string sqlUpdate = @"UPDATE UsuarioParametro 
                          SET Valor = @valor
