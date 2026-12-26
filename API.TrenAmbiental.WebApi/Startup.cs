@@ -28,6 +28,8 @@ namespace API.TrenAmbiental.WebApi
             services.ResolverDependencias();
             services.AddHealthChecks();
             services.AddScoped<Data.Mysql.Repositories.DatabaseSession>();
+            services.AddScoped<Data.Mysql.Repositories.ProgramRepository>();
+            services.AddScoped<Domain.Services.ProgramService>();
             services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
             services.AddControllers(options => options.Filters.Add<Bases.TransactionFilter>())
                 .AddNewtonsoftJson(options =>

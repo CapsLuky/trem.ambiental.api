@@ -1,9 +1,16 @@
 {
-  "name":"trem-ambiental-demo",
-  "private":true,
-  "scripts":{
-    "integration":"cd .. && node --env-file=.env tests/integration.mjs",
-    "portfolio":"cd .. && node --env-file=.env tests/portfolio.mjs"
+  "name": "trem-ambiental-demo",
+  "private": true,
+  "scripts": {
+    "integration": "cd .. && node --env-file=.env tests/integration.mjs",
+    "portfolio": "cd .. && node --env-file=.env tests/portfolio.mjs",
+    "audit:ui": "cd .. && node --env-file=.env tests/check.mjs",
+    "lighthouse": "cd .. && node --env-file=.env tests/lighthouse.mjs",
+    "evolution": "cd .. && node --env-file=.env tests/evolution.mjs"
   },
-  "devDependencies":{"playwright":"1.66.1"}
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "lighthouse": "^13.9.1",
+    "playwright": "1.66.1"
+  }
 }

@@ -20,35 +20,9 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
             var resposta = await QueryAsync<ItemReciclavelViewModel>(sql, new { });
             return resposta.ToList();
         }
-
-        // public async Task<int> BuscarPontosUsuario(int idUsuario)
-        // {
-        //     const string sql = @"SELECT Pontos FROM UsuarioPonto WHERE idUsuario = @idUsuario";
-        //
-        //     var resposta = await QueryFirstOrDefaultAsync<int>(sql, new { idUsuario });
-        //     return resposta;
-        // }
-        //
-        // public async Task<bool> CreditarUsuario(UsuarioPontoModel credito)
-        // {
-        //     var linhasAfetadas = 0;
-        //     const string sqlCheck = @"SELECT COUNT(Id) FROM UsuarioPonto WHERE idUsuario = @idUsuario";
-        //     const string sqlUpdate = @"UPDATE UsuarioPonto SET Pontos = @Pontos WHERE IdUsuario = @IdUsuario";
-        //     const string sqlInsert = @"INSERT INTO UsuarioPonto(IdUsuario, Pontos) VALUE(@IdUsuario, @Pontos)";
-        //
-        //     var temUsuario = await ExecuteScalarAsync<int>(sqlCheck, credito);
-        //
-        //     if (temUsuario > 0)
-        //         linhasAfetadas = await ExecuteAsync(sqlUpdate, credito);
-        //     else
-        //         linhasAfetadas = await ExecuteAsync(sqlInsert, credito);
-        //
-        //     return linhasAfetadas > 0;
-        // }
-
         public async Task<List<PesquisaUsuarioViewModel>> PesquisarUsuario(string textoPesquisa)
         {
-            const string sql = @"SELECT Id, Nome, Email, Apelido FROM Usuario WHERE Ativo = 1
+            const string sql = @"SELECT Id, Nome, Email, Apelido FROM Usuario WHERE Ativo = 1 AND IdValorPerfil IN (3,4)
                 AND (Id = @id OR Nome LIKE @term OR Email LIKE @term) ORDER BY Nome LIMIT 5";
             int.TryParse(textoPesquisa, out var id);
             var resposta = await QueryAsync<PesquisaUsuarioViewModel>(sql, new { id, term = $"%{textoPesquisa}%" });
@@ -57,11 +31,28 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<bool> GravarHistoricoPesagem(PesagemHistoricoModel pesagemLancamento)
         {
-            const string sql = @"INSERT INTO 
-                                 PesagemHistorico(IdUsuarioOperador, IdUsuarioCliente, IdReciclavel, Peso, Ponto, DataLancamento, Cancelado, DataCancelado) 
-                                 VALUES(@IdUsuarioOperador, @IdUsuarioCliente, @IdReciclavel, @Peso, @Ponto, @DataLancamento, @Cancelado, @DataCancelado)";
-
+            // DatabaseSession serializes writes before this read. A replay must match the original input.
+            if (pesagemLancamento.Operacao.HasValue)
+            {
+                var prior = await QueryFirstOrDefaultAsync<PesagemHistoricoModel>("""
+                    SELECT IdUsuarioCliente,IdReciclavel,Peso,Ponto,Cancelado FROM PesagemHistorico
+                    WHERE IdUsuarioOperador=@IdUsuarioOperador AND Operacao=@Operacao
+                    """, pesagemLancamento);
+                if (prior != null)
+                {
+                    pesagemLancamento.Ponto = prior.Ponto;
+                    return !prior.Cancelado && prior.IdUsuarioCliente == pesagemLancamento.IdUsuarioCliente
+                        && prior.IdReciclavel == pesagemLancamento.IdReciclavel && prior.Peso == pesagemLancamento.Peso;
+                }
+            }
+            const string sql = """
+                INSERT INTO PesagemHistorico(IdUsuarioOperador,IdUsuarioCliente,IdReciclavel,Peso,Ponto,DataLancamento,Operacao)
+                SELECT @IdUsuarioOperador,Id,@IdReciclavel,@Peso,@Ponto,@DataLancamento,@Operacao
+                FROM Usuario WHERE Id=@IdUsuarioCliente AND Ativo AND IdValorPerfil IN (3,4)
+                """;
             var linhasAfetadas = await ExecuteAsync(sql, pesagemLancamento);
+            if (linhasAfetadas > 0)
+                await ExecuteAsync(ProgramRepository.Reach, new { idUsuario = pesagemLancamento.IdUsuarioCliente });
 
             return linhasAfetadas > 0;
         }

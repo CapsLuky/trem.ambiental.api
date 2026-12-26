@@ -64,7 +64,8 @@ namespace API.TrenAmbiental.Domain.Services
             {
                 var material = (await _pesagemRepository.BuscarReciclavelList())
                     .Find(item => item.Id == pesagemLancamento.IdReciclavel);
-                if (material == null || pesagemLancamento.Peso <= 0) return false;
+                if (material == null || pesagemLancamento.Peso <= 0 || pesagemLancamento.Peso > 999999 ||
+                    decimal.Round(pesagemLancamento.Peso,3) != pesagemLancamento.Peso) return false;
 
                 pesagemLancamento.Ponto = checked((int)Math.Round(
                     pesagemLancamento.Peso * int.Parse(material.Ponto), MidpointRounding.AwayFromZero));

@@ -8,7 +8,7 @@ const name = 'cadastro-' + randomBytes(8).toString('hex');
 const email = name + '@example.test';
 const user = {email,nome:'Isabela Rocha',idValorPerfil:3};
 const password = randomBytes(16).toString('hex');
-const base = 'http://127.0.0.1:8080/api/v1/Autenticacao/login';
+const base = (process.env.DEMO_API || 'http://127.0.0.1:' + (process.env.API_PORT || 8080)) + '/api/v1/Autenticacao/login';
 const api = async (route, data) => {
   const response = await fetch(base+route, data && {
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)

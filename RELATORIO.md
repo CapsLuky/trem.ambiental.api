@@ -1,63 +1,53 @@
-# Trem Ambiental · relatório de modernização
+# Trem Ambiental 2.0 · Relatório de entrega
 
-Validação local em 26 de dezembro de 2026. A validação ocorreu na branch `main` dos três repositórios antes dos commits de entrega. As revisões de partida são `d4af45b` na API, `6764fcc` no operador e `edf2667` no consumidor. Não houve deploy, acesso a dados de produção ou alteração de serviços externos.
+Validação local em 26 de dezembro de 2026. As alterações estão na branch `feature/product-evolution` dos três repositórios, sem commit, push, merge ou deploy. A branch `main` foi preservada.
 
-## Ambiente de demonstração
+## Demonstração para entrevista
 
-O [README da API](README.md) descreve como iniciar o Compose com os três diretórios irmãos e localizar as senhas no arquivo privado `.env`. Acesse o [operador](http://localhost:4200), o [consumidor](http://localhost:4201) e a [saúde da API](http://localhost:8080/health). O MySQL 8.4 usa a rede interna. O esquema e os registros fictícios em [db](db/) inicializam volumes novos. Os portais Nginx compartilham as fotos locais com a API.
+O ambiente local `trem-ambiental-v2` usa portas alternativas para manter a demonstração anterior disponível. As contas e as variáveis das senhas estão no [guia da API](README.md). As senhas ficam no arquivo local privado `.env`. Use sessões de navegador separadas para administrador e operador.
 
-A API preserva WebApi → Domain → Data.Mysql e os DTOs. Os quatro projetos originais usam .NET 10. O SDK selecionado foi 10.0.404, com política latestFeature dentro da linha 10.0. A solução mantém Dapper, MySqlConnector 2.6.2, JWT, BCrypt e Newtonsoft.Json. Os contratos em `/api/v1` mantêm a grafia legada `erro` e incluem `errors`.
+1. Entre como administrador no [painel](http://localhost:5200/dashboard). Compare o período de 30 dias com o anterior e consulte os alertas.
+2. Entre como Marina no [portal do consumidor](http://localhost:5201/home). Confira 8 kg e 120 pontos. Em **Recompensas**, escolha a garrafa térmica como meta. A meta chega a 80%. Faltam 30 pontos, equivalentes a 1,5 kg de PET.
+3. Como operador, em **Nova pesagem**, procure Marina Costa, escolha Plástico PET e confirme 5 kg. A API credita 100 pontos.
+4. Atualize **Início**. Confira 13 kg, 220 pontos e a meta atingida. Resgate uma garrafa por 150 pontos. O saldo passa a 70 e o estoque cai de 10 para 9.
+5. Confirme a entrega em **Pedidos**. O estoque permanece em 9. Confira a medalha **Primeira recompensa** em **Meu impacto**.
+6. Volte a **Engajamento** como administrador. A meta convertida registra o pedido do produto escolhido. A entrega é contabilizada à parte.
 
-A API calcula preços, créditos e identificação do operador. O saldo e o ranking usam eventos persistidos. A sessão Dapper é compartilhada por requisição. As escritas transacionais usam um bloqueio comum no MySQL para evitar resgates duplicados. Essa decisão simplifica a consistência na demonstração e limita o paralelismo de escrita. Antes de ampliar a carga, medir a contenção e avaliar bloqueios por conta e produto.
+O Playwright executou essa jornada em uma base descartável e conferiu saldo e estoque pela API e pelo MySQL. A base de apresentação foi inicializada separadamente e ficou no estado anterior à primeira ação.
 
-## Histórico dos portais
+## Escopo técnico
 
-As migrações oficiais foram executadas por versão principal em cada portal, mantendo os módulos e contextos. A sequência usou a [matriz do Angular](https://angular.dev/reference/versions), sem forçar dependências ou ignorar conflitos de pares. As instalações, builds e testes foram exercitados durante a migração. Algumas falhas foram corrigidas na versão seguinte, sem repetir todas as combinações antigas.
+- API .NET 10 com nove operações novas em /api/v1 e uma consulta de perfil para atendimento. As operações pessoais usam a identidade do JWT. O papel de administrador protege as análises gerenciais.
+- A [migração](db/03-evolution.sql) preserva o histórico de metas por datas e motivo de encerramento. Um índice exclusivo permite uma meta aberta por usuário. A pesagem aceita um identificador de operação para evitar crédito duplicado em tentativas simultâneas.
+- O saldo atual determina o progresso. O primeiro alcance fica no histórico mesmo quando uma pesagem posterior é cancelada. O cancelamento recalcula o progresso e as medalhas. Metas não reservam estoque ou saldo.
+- [Dados reproduzíveis](db/04-demo.sql) com 155 consumidores, 8 materiais, 18 produtos com imagens locais geradas, 2.884 pesagens, 333 pedidos e 230 metas em 13 meses de calendário. As datas são relativas à inicialização.
+- Os dois portais usam Angular 22, NG-ZORRO 22, Manrope, Inter, Lucide e ECharts carregado sob demanda. A migração para @angular/build abrange produção, servidor de desenvolvimento e Karma.
+- As galerias dos portais mantêm a versão anterior em docs/portfolio/v1. A versão atual reúne [22 capturas do operador](../trem.ambiental.operador.web/docs/portfolio/v2/) e [23 do consumidor](../trem.ambiental.consumidor.web/docs/portfolio/v2/). A [seleção da API](docs/portfolio/v2/) contém cópias para visualização independente no GitHub.
 
-| Angular | Node.js | TypeScript | Resultado e adaptações |
-| --- | --- | --- | --- |
-| 12.2 | 14.21.3 | 4.2 | Referências visuais em cópias isoladas, com ajuste de Jasmine |
-| 13.3 | 14.21.3 | 4.6 | RxJS 7.8.2. Build do operador passou. Consumidor exigiu ajuste de Subject. Faltaram dependências nos testes |
-| 14.3 | 14.21.3 | 4.8 | Build do consumidor passou. Tipos do drawer no operador e injeção nos testes exigiram ajustes |
-| 15.2 | 14.21.3 | 4.9 | Ambos compilaram. Operador passou em 35 testes. Faltava localidade no consumidor |
-| 16.2 | 16.20.2 | 5.1 | Após ajuste de tinycolor, ambos compilaram e 65 testes passaram |
-| 17.3 | 18.20.8 | 5.4 | Builds e 65 testes passaram |
-| 18.2 | 18.20.8 | 5.5 | Builds passaram. Testes exigiram a troca de async por waitForAsync |
-| 19.2 | 18.20.8 | 5.8 | 66 testes passaram. O build do consumidor identificou nzBorderless obsoleto |
-| 20.3 | 22.23.2 | 5.9 | Builds passaram após ajuste de notificações. Operador passou em 36 testes. Data do consumidor exigiu yyyy |
-| 21 | 22.23.2 | 5.9 | Corrigidos template duplicado do carrinho e campo numérico legado. Builds e 66 testes passaram |
-| 22.3.4 | 22.23.2 | 6.0.3 | Adaptador de datas registrado. Builds de produção e 70 testes passaram |
+## Resultados medidos
 
-Os arquivos de bloqueio registram CLI 22.3.2, CDK 22.3.5, NG-ZORRO 22.2.1, zone.js 0.16.4 e angular-jwt 5.2.0. O consumidor utiliza ngx-mask 22.3.2. No operador, histórico, ranking e pedidos usam nz-table. O pacote xlsx foi substituído por write-excel-file 4.1.23 para eliminar o alerta de segurança mantendo a exportação.
-
-## Evidências de execução
-
-- `dotnet build -c Release` terminou com zero erros e zero avisos. Os cinco testes .NET passaram. A consulta do NuGet incluiu dependências transitivas e não apontou vulnerabilidades conhecidas.
-- Em cada portal, `npm ci`, o build de produção e `npm run test:ci -- --progress=false` passaram. Chrome Headless executou 38 testes do operador e 32 do consumidor.
-- O Compose construiu e iniciou os quatro serviços em volumes novos. O MySQL executou a versão 8.4.13. O teste [Playwright](tests/portfolio.mjs) usou Chromium e sessões independentes. Administrador e operador entraram no portal operador. Consumidor e parceiro tiveram o login recusado ali e acessaram o portal consumidor.
-- O navegador verificou seis fotos locais carregadas e os downloads de HistoricoPesagem.xlsx e HistoricoPedidos.xlsx, incluindo o nome e a presença da planilha no arquivo. A validação não incluiu abertura manual no Excel.
-- A [integração com MySQL](tests/integration.mjs) confirmou saldo e estoque insuficientes, apenas um sucesso em duas confirmações simultâneas, cancelamento, expiração, reposição única, proteção de dados de outro consumidor e permissões dos quatro perfis. Uma pesagem de 1,25 kg rendeu 25 pontos calculados no servidor. Somente o administrador conseguiu cancelar o lançamento e o ranking foi recomposto.
-- O [teste de primeiro acesso](tests/first-access.mjs) cobriu cadastro, e-mail local, vínculo do link com a conta, recusa de reutilização e conclusão do perfil. A demonstração mantém mensagens em /mail sem envio externo.
-
-### Pedido 4 na base isolada de validação
-
-| Etapa | Resultado observado |
+| Verificação | Resultado |
 | --- | --- |
-| 1 | Marina iniciou com 120 pontos e a loja com 10 garrafas |
-| 2 | Caio registrou 5 kg de plástico PET a 20 pontos/kg |
-| 3 | A tela do consumidor, a API e o banco indicaram 220 pontos |
-| 4 | O carrinho mostrou uma garrafa térmica por 150 pontos. O catálogo indicava 10 unidades |
-| 5 | A confirmação deixou 70 pontos e 9 unidades na API e no banco |
-| 6 | O operador encontrou o pedido em aberto, código de status 1 |
-| 7 | A entrega mudou o status para 3. Saldo e estoque permaneceram em 70 e 9 |
-| 8 | O consumidor viu o pedido entregue, o saldo de 70 e o estoque de 9 |
+| Build Release da API | Aprovado, sem erros ou avisos |
+| Builds Angular de produção e Docker Compose | Aprovados, quatro serviços saudáveis |
+| Testes unitários | 78 de 78, com 5 xUnit, 40 do operador e 33 do consumidor |
+| MySQL 8.4 | Integração, primeiro acesso, metas, autorização, concorrência, estoque, saldo, cancelamento e expiração aprovados |
+| Conferência do painel | Peso, participantes distintos e créditos conferidos por SQL para 1, 7, 30, 90 e 365 dias. Janela sem movimento também verificada |
+| Playwright | Jornada completa, permissões do parceiro, confirmação dupla, entrega e duas exportações XLSX aprovadas |
+| axe-core e responsividade | 21 verificações de página com login, administrador, parceiro e consumidor. Zero violações graves ou críticas, erros de execução ou rolagem horizontal da página nos cenários avaliados |
+| Dependências | npm audit sem vulnerabilidades nos dois portais e nos testes. NuGet sem vulnerabilidades conhecidas, incluindo transitivas |
 
-Foram revisadas 26 capturas reais, sendo 17 de 1440 × 900 e 9 de 390 × 844. As referências do Angular 12 foram comparadas visualmente com as páginas migradas. As tabelas largas usam rolagem horizontal no celular. As galerias estão nos repositórios irmãos do [operador](../trem.ambiental.operador.web/README.md) e do [consumidor](../trem.ambiental.consumidor.web/README.md). Os links entre repositórios pressupõem os três diretórios lado a lado.
+| Tela autenticada | Desempenho desktop | Desempenho mobile | Acessibilidade desktop e mobile |
+| --- | ---: | ---: | ---: |
+| Painel administrativo | 100 | 88 | 100 |
+| Início do consumidor | 100 | 92 | 100 |
 
-## Estado local e pendências
+O Lighthouse foi executado localmente em Chromium com a sessão autenticada preservada. Os valores representam uma rodada por combinação e podem variar com a máquina e a carga. A auditoria de interface usa axe-core em 1440 × 900 e verifica rolagem horizontal em 1920 × 1080, 1440 × 900, 1366 × 768, 768 × 1024, 390 × 844 e 360 × 800.
 
-O projeto Compose de apresentação usa `COMPOSE_PROJECT_NAME=trem-ambiental-portfolio` no .env local para manter a base inicial separada dos testes. Os volumes anteriores foram preservados. Para repetir as capturas, rode o Playwright antes dos testes de integração em uma base nova. O cenário altera o saldo inicial.
+## Limites e manutenção
 
-Os três repositórios passaram em `git diff --check`. Foram removidos três diagnósticos Node e configurações sensíveis da árvore de trabalho. Antes de publicar, rotacione credenciais históricas de SMTP, JWT e banco e revise o histórico Git. Nenhuma credencial externa foi rotacionada e o histórico permaneceu intacto.
+Os resultados automáticos não certificam conformidade integral com a WCAG 2.2 AA. Os testes de interface cobrem as rotas principais. Estados transitórios de todos os formulários e combinações de leitor de tela e navegador não foram auditados individualmente. Tabelas largas mantêm rolagem interna em dispositivos pequenos.
 
-Em cada portal, `npm audit --omit=dev` retornou zero vulnerabilidades. A auditoria completa ainda aponta dois alertas altos e um moderado na cadeia de desenvolvimento envolvendo @angular-devkit/build-angular, http-proxy-middleware e terser. Os builds também sinalizam a descontinuação dos builders Webpack e Karma do DevKit. Revisar a cadeia antes de expor o servidor de desenvolvimento e planejar a migração dos builders. Os contêineres finais dos portais servem os arquivos estáticos pelo Nginx.
+O build Angular ainda avisa sobre a dependência CommonJS do Moment. O Karma pode emitir avisos de tradução do seletor de datas do NG-ZORRO. A serialização das escritas mantém a consistência no ambiente de demonstração e limita a vazão sob carga. A validação não incluiu testes de carga.
+
+Em um banco v1 existente, faça backup e aplique somente a migração 03 uma vez antes de iniciar a API atualizada. Os scripts de demonstração são exclusivos de volumes novos. A [documentação em inglês](README.md) detalha os comandos de execução e a interpretação dos indicadores.
