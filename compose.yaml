@@ -17,14 +17,14 @@ services:
       retries: 30
   api:
     build: .
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
     depends_on:
       mysql: {condition: service_healthy}
     environment:
       ConnectionStrings__BaseTremAmbiental: 'Server=mysql;Database=trem;User ID=trem;Password=${MYSQL_PASSWORD:?};AllowPublicKeyRetrieval=True'
       AppSettings__Secret: ${JWT_SECRET:?}
       AppSettings__CaminhoFotos: /photos
-      PORTAL_URL: http://localhost:4201
+      PORTAL_URL: http://localhost:${USER_PORT:-4201}
       Demo__Enabled: "true"
       Demo__Mailbox: /mail
       Demo__admin: ${DEMO_ADMIN:?}
@@ -39,13 +39,13 @@ services:
       retries: 20
   operador:
     build: ../trem.ambiental.operador.web
-    ports: ["127.0.0.1:4200:80"]
+    ports: ["127.0.0.1:${OP_PORT:-4200}:80"]
     depends_on:
       api: {condition: service_healthy}
     volumes: ["photos:/usr/share/nginx/html/assets/foto-produtos:ro"]
   consumidor:
     build: ../trem.ambiental.consumidor.web
-    ports: ["127.0.0.1:4201:80"]
+    ports: ["127.0.0.1:${USER_PORT:-4201}:80"]
     depends_on:
       api: {condition: service_healthy}
     volumes: ["photos:/usr/share/nginx/html/assets/foto-produtos:ro"]

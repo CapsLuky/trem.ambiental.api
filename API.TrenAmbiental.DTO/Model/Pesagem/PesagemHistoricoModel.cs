@@ -10,6 +10,7 @@ namespace API.TrenAmbiental.DTO.Model.Pesagem
         public int IdUsuarioCliente { get; set; }
         public int IdReciclavel { get; set; }
         public decimal Peso { get; set; }
+        public Guid? Operacao { get; set; }
         public int Ponto { get; set; }
         public DateTime DataLancamento { get; private set; }
         public bool Cancelado { get; set; }

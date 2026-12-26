@@ -64,6 +64,14 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                                   WHERE Id = @Id";
 
             var linhasAfetadas = Execute(sql, produto);
+            // An administrator may lower the target price below an existing balance.
+            Execute("""
+                UPDATE Meta m SET m.Atingida=NOW(6)
+                WHERE m.IdProduto=@Id AND m.Encerrada IS NULL AND m.Atingida IS NULL
+                  AND @ValorPontos <=
+                  (SELECT COALESCE(SUM(Ponto),0) FROM PesagemHistorico WHERE IdUsuarioCliente=m.IdUsuario AND Cancelado=0)
+                  -(SELECT COALESCE(SUM(ValorTotal),0) FROM Pedido WHERE IdUsuario=m.IdUsuario AND PedidoStatus IN(1,2,3))
+                """, produto);
             return linhasAfetadas > 0;
         }
 

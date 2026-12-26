@@ -7,7 +7,7 @@ export function sql(query) {
 }
 
 export async function client(name) {
-  const base = 'http://127.0.0.1:8080/api/v1/';
+  const base = (process.env.DEMO_API || 'http://127.0.0.1:' + (process.env.API_PORT || 8080)) + '/api/v1/';
   const login = await fetch(base + 'Autenticacao/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({email: name + '@example.test', senha: process.env['DEMO_' + name.toUpperCase()]})

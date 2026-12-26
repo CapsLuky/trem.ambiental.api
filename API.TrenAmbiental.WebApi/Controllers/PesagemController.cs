@@ -78,7 +78,11 @@ namespace API.TrenAmbiental.WebApi.Controllers
             pesagemHistorico.IdUsuarioOperador = CurrentId;
             var historicoGravado = await _pesagemService.GravarHistoricoPesagem(pesagemHistorico);
 
-            if (historicoGravado) return CustomResponse(historicoGravado);
+            if (historicoGravado)
+            {
+                Response.Headers["X-Pontos"] = pesagemHistorico.Ponto.ToString();
+                return CustomResponse(historicoGravado);
+            }
 
             return CustomResponse(false);
         }

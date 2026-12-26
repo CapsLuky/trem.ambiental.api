@@ -47,7 +47,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         {
             const string sqlPedido =
                 @"SELECT Id, IdUsuario, ValorTotal, DataCadastro, PedidoStatus, Validade, DataPedido, DataFechamento, DataUltimaAtualizacao
-                    FROM Pedido WHERE IdUsuario = @idUsuario AND PedidoStatus <> 0 and PedidoStatus <> 4 order by Id desc";
+                    FROM Pedido WHERE IdUsuario = @idUsuario AND PedidoStatus <> 0 order by Id desc";
 
             const string sqlPedidoItem =
                 @"SELECT Id, IdPedido, IdProduto, ProdutoNome, Quantidade, ValorUnitario, Validade 
@@ -111,6 +111,14 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
                                  WHERE Id = @Id";
 
             var linhasAfetadas = Execute(sql, pedido);
+            if (pedido.PedidoStatus == EPedidoStatus.EmAberto)
+                Execute("""
+                    UPDATE Meta m JOIN PedidoItem i ON i.IdProduto=m.IdProduto AND i.IdPedido=@Id
+                    SET m.Encerrada=NOW(6),m.Motivo='convertida',m.IdPedido=@Id,m.Atingida=COALESCE(m.Atingida,NOW(6))
+                    WHERE m.IdUsuario=@IdUsuario AND m.Encerrada IS NULL
+                    """, pedido);
+            else if (pedido.PedidoStatus != EPedidoStatus.Rascunho)
+                Execute(ProgramRepository.Reach, new { idUsuario = pedido.IdUsuario });
             return linhasAfetadas > 0;
         }
 
