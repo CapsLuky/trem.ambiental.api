@@ -52,15 +52,13 @@ namespace API.TrenAmbiental.Domain.Services
 
 
                     _notificador.Handle(resposta
-                        ? new Notificacao("Sucesso", $"{usuario.Nome} cadastrado.", ETipoNotificacao.success.ToString())
-                        : new Notificacao("Atenção", $"{usuario.Nome} não foi cadastrado",
-                            ETipoNotificacao.warning.ToString()));
+                        ? new Notificacao("Sucesso", "{0} cadastrado.", ETipoNotificacao.success.ToString(), usuario.Nome)
+                        : new Notificacao("Atenção", "{0} não foi cadastrado", ETipoNotificacao.warning.ToString(), usuario.Nome));
                     
                     return resposta;
                 }
 
-                _notificador.Handle(new Notificacao("Atenção", $"{usuario.Nome} não foi cadastrado",
-                    ETipoNotificacao.warning.ToString()));
+                _notificador.Handle(new Notificacao("Atenção", "{0} não foi cadastrado", ETipoNotificacao.warning.ToString(), usuario.Nome));
 
                 return false;
             }
@@ -87,9 +85,8 @@ namespace API.TrenAmbiental.Domain.Services
                 var resposta = await _cadastroRepository.AtualizarUsuario(usuario);
 
                 _notificador.Handle(resposta
-                    ? new Notificacao("Sucesso", $"{usuario.Nome} atualizado.", ETipoNotificacao.success.ToString())
-                    : new Notificacao("Atenção", $"{usuario.Nome} não foi atualizado",
-                        ETipoNotificacao.warning.ToString()));
+                    ? new Notificacao("Sucesso", "{0} atualizado.", ETipoNotificacao.success.ToString(), usuario.Nome)
+                    : new Notificacao("Atenção", "{0} não foi atualizado", ETipoNotificacao.warning.ToString(), usuario.Nome));
                 
                 return resposta;
             }
@@ -107,9 +104,8 @@ namespace API.TrenAmbiental.Domain.Services
                 var resposta = await _cadastroRepository.AtualizarParcialUsuario(usuario);
 
                 _notificador.Handle(resposta
-                    ? new Notificacao("Sucesso", $"{usuario.Nome} atualizado.", ETipoNotificacao.success.ToString())
-                    : new Notificacao("Atenção", $"{usuario.Nome} não foi atualizado",
-                        ETipoNotificacao.warning.ToString()));
+                    ? new Notificacao("Sucesso", "{0} atualizado.", ETipoNotificacao.success.ToString(), usuario.Nome)
+                    : new Notificacao("Atenção", "{0} não foi atualizado", ETipoNotificacao.warning.ToString(), usuario.Nome));
                 
                 return resposta;
 
@@ -213,9 +209,8 @@ namespace API.TrenAmbiental.Domain.Services
                 var retorno = await _cadastroRepository.InserirReciclavel(reciclavel);
 
                 _notificador.Handle(retorno
-                    ? new Notificacao("Sucesso", $"{reciclavel.Nome} cadastrado.", ETipoNotificacao.success.ToString())
-                    : new Notificacao("Atenção", $"{reciclavel.Nome} não foi cadastrado",
-                        ETipoNotificacao.warning.ToString()));
+                    ? new Notificacao("Sucesso", "{0} cadastrado.", ETipoNotificacao.success.ToString(), DTO.Messages.Display(reciclavel.Nome, reciclavel.NomeEn))
+                    : new Notificacao("Atenção", "{0} não foi cadastrado", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(reciclavel.Nome, reciclavel.NomeEn)));
                 
                 return retorno;
             }
@@ -232,9 +227,8 @@ namespace API.TrenAmbiental.Domain.Services
             {
                 var retorno = await _cadastroRepository.AtualizarReciclavel(reciclavel);
                 _notificador.Handle(retorno
-                    ? new Notificacao("Sucesso", $"{reciclavel.Nome} atualizado.", ETipoNotificacao.success.ToString())
-                    : new Notificacao("Atenção", $"{reciclavel.Nome} não foi atualizado",
-                        ETipoNotificacao.warning.ToString()));
+                    ? new Notificacao("Sucesso", "{0} atualizado.", ETipoNotificacao.success.ToString(), DTO.Messages.Display(reciclavel.Nome, reciclavel.NomeEn))
+                    : new Notificacao("Atenção", "{0} não foi atualizado", ETipoNotificacao.warning.ToString(), DTO.Messages.Display(reciclavel.Nome, reciclavel.NomeEn)));
                 return retorno;
             }
             catch (Exception e)

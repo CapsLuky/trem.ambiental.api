@@ -1,0 +1,386 @@
+<root>
+  <data name="Erro" xml:space="preserve">
+    <value>Erro</value>
+  </data>
+  <data name="Tivemos um erro inesperado" xml:space="preserve">
+    <value>Tivemos um erro inesperado</value>
+  </data>
+  <data name="Email ou senha incorretos" xml:space="preserve">
+    <value>Email ou senha incorretos</value>
+  </data>
+  <data name="Erro ao verificar usuário e senha" xml:space="preserve">
+    <value>Erro ao verificar usuário e senha</value>
+  </data>
+  <data name="Erro ao enviar email" xml:space="preserve">
+    <value>Erro ao enviar email</value>
+  </data>
+  <data name="Sucesso" xml:space="preserve">
+    <value>Sucesso</value>
+  </data>
+  <data name="{0} cadastrado." xml:space="preserve">
+    <value>{0} cadastrado.</value>
+  </data>
+  <data name="Atenção" xml:space="preserve">
+    <value>Atenção</value>
+  </data>
+  <data name="{0} não foi cadastrado" xml:space="preserve">
+    <value>{0} não foi cadastrado</value>
+  </data>
+  <data name="Este e-mail já está cadastrado" xml:space="preserve">
+    <value>Este e-mail já está cadastrado</value>
+  </data>
+  <data name="Erro ao adicionar usuário" xml:space="preserve">
+    <value>Erro ao adicionar usuário</value>
+  </data>
+  <data name="{0} atualizado." xml:space="preserve">
+    <value>{0} atualizado.</value>
+  </data>
+  <data name="{0} não foi atualizado" xml:space="preserve">
+    <value>{0} não foi atualizado</value>
+  </data>
+  <data name="Erro ao buscar informações do cliente" xml:space="preserve">
+    <value>Erro ao buscar informações do cliente</value>
+  </data>
+  <data name="Cadastro atualizado." xml:space="preserve">
+    <value>Cadastro atualizado.</value>
+  </data>
+  <data name="Cadastro não foi atualizado" xml:space="preserve">
+    <value>Cadastro não foi atualizado</value>
+  </data>
+  <data name="Erro ao atualizar cadastro" xml:space="preserve">
+    <value>Erro ao atualizar cadastro</value>
+  </data>
+  <data name="Erro ao buscar lista de perfil" xml:space="preserve">
+    <value>Erro ao buscar lista de perfil</value>
+  </data>
+  <data name="Item excluido." xml:space="preserve">
+    <value>Item excluido.</value>
+  </data>
+  <data name="Item não foi cadastrado" xml:space="preserve">
+    <value>Item não foi cadastrado</value>
+  </data>
+  <data name="Endereço atualizado." xml:space="preserve">
+    <value>Endereço atualizado.</value>
+  </data>
+  <data name="Endereço não foi cadastrado" xml:space="preserve">
+    <value>Endereço não foi cadastrado</value>
+  </data>
+  <data name="Erro ao verificar primeiro cadastro" xml:space="preserve">
+    <value>Erro ao verificar primeiro cadastro</value>
+  </data>
+  <data name="Erro ao atualizar parâmetros" xml:space="preserve">
+    <value>Erro ao atualizar parâmetros</value>
+  </data>
+  <data name="Erro Inserir produto" xml:space="preserve">
+    <value>Erro Inserir produto</value>
+  </data>
+  <data name="Produto {0} Atualizado" xml:space="preserve">
+    <value>Produto {0} Atualizado</value>
+  </data>
+  <data name="Produto {0} não foi atualizado" xml:space="preserve">
+    <value>Produto {0} não foi atualizado</value>
+  </data>
+  <data name="Erro ao atualizar produto" xml:space="preserve">
+    <value>Erro ao atualizar produto</value>
+  </data>
+  <data name="Erro ao buscar produto" xml:space="preserve">
+    <value>Erro ao buscar produto</value>
+  </data>
+  <data name="Erro ao buscar lista de produtos" xml:space="preserve">
+    <value>Erro ao buscar lista de produtos</value>
+  </data>
+  <data name="Erro ao buscar lista do tipo do produto" xml:space="preserve">
+    <value>Erro ao buscar lista do tipo do produto</value>
+  </data>
+  <data name="Erro no updload do arquivo" xml:space="preserve">
+    <value>Erro no updload do arquivo</value>
+  </data>
+  <data name="{0} com estoque insuficiente" xml:space="preserve">
+    <value>{0} com estoque insuficiente</value>
+  </data>
+  <data name="Erro ao debitar estoque" xml:space="preserve">
+    <value>Erro ao debitar estoque</value>
+  </data>
+  <data name="Erro ao repor estoque" xml:space="preserve">
+    <value>Erro ao repor estoque</value>
+  </data>
+  <data name="Carrinho expirado" xml:space="preserve">
+    <value>Carrinho expirado</value>
+  </data>
+  <data name="Remova os itens vencidos e adicione-os novamente." xml:space="preserve">
+    <value>Remova os itens vencidos e adicione-os novamente.</value>
+  </data>
+  <data name="Não foi possível efetura o pedido" xml:space="preserve">
+    <value>Não foi possível efetura o pedido</value>
+  </data>
+  <data name="Pedido não encontrado" xml:space="preserve">
+    <value>Pedido não encontrado</value>
+  </data>
+  <data name="Este pedido ainda não foi solicitado pelo cliente" xml:space="preserve">
+    <value>Este pedido ainda não foi solicitado pelo cliente</value>
+  </data>
+  <data name="Este pedido já foi finalizado" xml:space="preserve">
+    <value>Este pedido já foi finalizado</value>
+  </data>
+  <data name="Problema ao atualizar status do pedido" xml:space="preserve">
+    <value>Problema ao atualizar status do pedido</value>
+  </data>
+  <data name="Tudo certo" xml:space="preserve">
+    <value>Tudo certo</value>
+  </data>
+  <data name="Pedido finalizado com sucesso" xml:space="preserve">
+    <value>Pedido finalizado com sucesso</value>
+  </data>
+  <data name="Pedido finalizado" xml:space="preserve">
+    <value>Pedido finalizado</value>
+  </data>
+  <data name="Produtos repostos no estoque." xml:space="preserve">
+    <value>Produtos repostos no estoque.</value>
+  </data>
+  <data name="Problema ao repor produtos no estoque, o pedido não foi finalizado" xml:space="preserve">
+    <value>Problema ao repor produtos no estoque, o pedido não foi finalizado</value>
+  </data>
+  <data name="Não foi possível finalizar o pedido" xml:space="preserve">
+    <value>Não foi possível finalizar o pedido</value>
+  </data>
+  <data name="Saldo insuficiente para realizar o pedido" xml:space="preserve">
+    <value>Saldo insuficiente para realizar o pedido</value>
+  </data>
+  <data name="Você já adicionou este item ao carrinho" xml:space="preserve">
+    <value>Você já adicionou este item ao carrinho</value>
+  </data>
+  <data name="Erro ao adicioanar item" xml:space="preserve">
+    <value>Erro ao adicioanar item</value>
+  </data>
+  <data name="Estoque insuficiente" xml:space="preserve">
+    <value>Estoque insuficiente</value>
+  </data>
+  <data name="Pedido não encontrado!" xml:space="preserve">
+    <value>Pedido não encontrado!</value>
+  </data>
+  <data name="Item do pedido não encontrado!" xml:space="preserve">
+    <value>Item do pedido não encontrado!</value>
+  </data>
+  <data name="Problema ao atualizar item" xml:space="preserve">
+    <value>Problema ao atualizar item</value>
+  </data>
+  <data name="Produto não encontrado" xml:space="preserve">
+    <value>Produto não encontrado</value>
+  </data>
+  <data name="Problema ao remover item pedido" xml:space="preserve">
+    <value>Problema ao remover item pedido</value>
+  </data>
+  <data name="Problema ao obter carrinho" xml:space="preserve">
+    <value>Problema ao obter carrinho</value>
+  </data>
+  <data name="Problema ao obter histórico de pedidos" xml:space="preserve">
+    <value>Problema ao obter histórico de pedidos</value>
+  </data>
+  <data name="Pesquisa concluida" xml:space="preserve">
+    <value>Pesquisa concluida</value>
+  </data>
+  <data name="Nenhum pedido encontrado" xml:space="preserve">
+    <value>Nenhum pedido encontrado</value>
+  </data>
+  <data name="Problema ao obter ao obter pedido" xml:space="preserve">
+    <value>Problema ao obter ao obter pedido</value>
+  </data>
+  <data name="Finalizado" xml:space="preserve">
+    <value>Finalizado</value>
+  </data>
+  <data name="Encontrados: {0}. Processados {1}" xml:space="preserve">
+    <value>Encontrados: {0}. Processados {1}</value>
+  </data>
+  <data name="Problema de processamento. Pedidos expirados encontrados: {0}, pedidos processados {1}" xml:space="preserve">
+    <value>Problema de processamento. Pedidos expirados encontrados: {0}, pedidos processados {1}</value>
+  </data>
+  <data name="Problema ao obter os pedidos" xml:space="preserve">
+    <value>Problema ao obter os pedidos</value>
+  </data>
+  <data name="Problema ao obter status do pedido" xml:space="preserve">
+    <value>Problema ao obter status do pedido</value>
+  </data>
+  <data name="Talvez a pesagem não foi gravada, verifique o histórico." xml:space="preserve">
+    <value>Talvez a pesagem não foi gravada, verifique o histórico.</value>
+  </data>
+  <data name="Erro ao gravar histórico de lançamento" xml:space="preserve">
+    <value>Erro ao gravar histórico de lançamento</value>
+  </data>
+  <data name="Lançamento cancelado." xml:space="preserve">
+    <value>Lançamento cancelado.</value>
+  </data>
+  <data name="Lançamento não foi cancelado" xml:space="preserve">
+    <value>Lançamento não foi cancelado</value>
+  </data>
+  <data name="Erro ao atualizar histórico de lançamento" xml:space="preserve">
+    <value>Erro ao atualizar histórico de lançamento</value>
+  </data>
+  <data name="Erro ao buscar histórico de lançamento" xml:space="preserve">
+    <value>Erro ao buscar histórico de lançamento</value>
+  </data>
+  <data name="Pronto!" xml:space="preserve">
+    <value>Pronto!</value>
+  </data>
+  <data name="Encontramos {0} itens" xml:space="preserve">
+    <value>Encontramos {0} itens</value>
+  </data>
+  <data name="Ops!" xml:space="preserve">
+    <value>Ops!</value>
+  </data>
+  <data name="Nenhum item encontrado" xml:space="preserve">
+    <value>Nenhum item encontrado</value>
+  </data>
+  <data name="Erro ao buscar peso" xml:space="preserve">
+    <value>Erro ao buscar peso</value>
+  </data>
+  <data name="Erro ao buscar pontuação" xml:space="preserve">
+    <value>Erro ao buscar pontuação</value>
+  </data>
+  <data name="Erro ao buscar ranking" xml:space="preserve">
+    <value>Erro ao buscar ranking</value>
+  </data>
+  <data name="Erro ao buscar ranking geral" xml:space="preserve">
+    <value>Erro ao buscar ranking geral</value>
+  </data>
+  <data name="Não foi possível buscar posição no ranking." xml:space="preserve">
+    <value>Não foi possível buscar posição no ranking.</value>
+  </data>
+  <data name="Não foi possível buscar ranking do usuário." xml:space="preserve">
+    <value>Não foi possível buscar ranking do usuário.</value>
+  </data>
+  <data name="Sua conta não está ativa" xml:space="preserve">
+    <value>Sua conta não está ativa</value>
+  </data>
+  <data name="Usuário ou Senha incorretos" xml:space="preserve">
+    <value>Usuário ou Senha incorretos</value>
+  </data>
+  <data name="Senha atual incorreta" xml:space="preserve">
+    <value>Senha atual incorreta</value>
+  </data>
+  <data name="Não foi possível atualizar as informações" xml:space="preserve">
+    <value>Não foi possível atualizar as informações</value>
+  </data>
+  <data name="Não foi possível buscar a lista de usuários" xml:space="preserve">
+    <value>Não foi possível buscar a lista de usuários</value>
+  </data>
+  <data name="Não foi buscar usuário" xml:space="preserve">
+    <value>Não foi buscar usuário</value>
+  </data>
+  <data name="Não foi possível inserir informações" xml:space="preserve">
+    <value>Não foi possível inserir informações</value>
+  </data>
+  <data name="Não foi possível excluir" xml:space="preserve">
+    <value>Não foi possível excluir</value>
+  </data>
+  <data name="Não foi possível buscar recicláveis" xml:space="preserve">
+    <value>Não foi possível buscar recicláveis</value>
+  </data>
+  <data name="Não foi possível buscar reciclável" xml:space="preserve">
+    <value>Não foi possível buscar reciclável</value>
+  </data>
+  <data name="Não foi possível atualizar." xml:space="preserve">
+    <value>Não foi possível atualizar.</value>
+  </data>
+  <data name="Não foi buscar endereços" xml:space="preserve">
+    <value>Não foi buscar endereços</value>
+  </data>
+  <data name="Não foi buscar endereço" xml:space="preserve">
+    <value>Não foi buscar endereço</value>
+  </data>
+  <data name="Erro ao creditar usuário" xml:space="preserve">
+    <value>Erro ao creditar usuário</value>
+  </data>
+  <data name="Tivemos um problema ao pesquisar" xml:space="preserve">
+    <value>Tivemos um problema ao pesquisar</value>
+  </data>
+  <data name="Período" xml:space="preserve">
+    <value>Período</value>
+  </data>
+  <data name="A data inicial deve anteceder a data final." xml:space="preserve">
+    <value>A data inicial deve anteceder a data final.</value>
+  </data>
+  <data name="Meta" xml:space="preserve">
+    <value>Meta</value>
+  </data>
+  <data name="Produto indisponível." xml:space="preserve">
+    <value>Produto indisponível.</value>
+  </data>
+  <data name="Confira as datas selecionadas." xml:space="preserve">
+    <value>Confira as datas selecionadas.</value>
+  </data>
+  <data name="Primeiro passo" xml:space="preserve">
+    <value>Primeiro passo</value>
+  </data>
+  <data name="Eco iniciante" xml:space="preserve">
+    <value>Eco iniciante</value>
+  </data>
+  <data name="Eco participante" xml:space="preserve">
+    <value>Eco participante</value>
+  </data>
+  <data name="Eco especialista" xml:space="preserve">
+    <value>Eco especialista</value>
+  </data>
+  <data name="Guardião ambiental" xml:space="preserve">
+    <value>Guardião ambiental</value>
+  </data>
+  <data name="Reciclador versátil" xml:space="preserve">
+    <value>Reciclador versátil</value>
+  </data>
+  <data name="Participante frequente" xml:space="preserve">
+    <value>Participante frequente</value>
+  </data>
+  <data name="Primeira recompensa" xml:space="preserve">
+    <value>Primeira recompensa</value>
+  </data>
+  <data name="pesagem" xml:space="preserve">
+    <value>pesagem</value>
+  </data>
+  <data name="meses consecutivos" xml:space="preserve">
+    <value>meses consecutivos</value>
+  </data>
+  <data name="materiais" xml:space="preserve">
+    <value>materiais</value>
+  </data>
+  <data name="pedido entregue" xml:space="preserve">
+    <value>pedido entregue</value>
+  </data>
+  <data name="Valor inválido." xml:space="preserve">
+    <value>Valor inválido.</value>
+  </data>
+  <data name="Recuperação de senha Trem Ambiental" xml:space="preserve">
+    <value>Recuperação de senha Trem Ambiental</value>
+  </data>
+  <data name="Para redefinir sua senha, acesse " xml:space="preserve">
+    <value>Para redefinir sua senha, acesse </value>
+  </data>
+  <data name="Estoque baixo, {0}" xml:space="preserve">
+    <value>Estoque baixo, {0}</value>
+  </data>
+  <data name="O produto {0} está com {1} itens no estoque." xml:space="preserve">
+    <value>O produto {0} está com {1} itens no estoque.</value>
+  </data>
+  <data name="O item não pertence ao pedido" xml:space="preserve">
+    <value>O item não pertence ao pedido</value>
+  </data>
+  <data name="Valor inválido" xml:space="preserve">
+    <value>Valor inválido</value>
+  </data>
+  <data name="O campo Email é obrigatório" xml:space="preserve">
+    <value>O campo Email é obrigatório</value>
+  </data>
+  <data name="O campo Senha é obrigatório" xml:space="preserve">
+    <value>O campo Senha é obrigatório</value>
+  </data>
+  <data name="O campo Nome do produto não pode estar vazio" xml:space="preserve">
+    <value>O campo Nome do produto não pode estar vazio</value>
+  </data>
+  <data name="O campo Descricao do produto não pode estar vazio" xml:space="preserve">
+    <value>O campo Descricao do produto não pode estar vazio</value>
+  </data>
+  <data name="O campo Valor do produto não pode se menor igual a 0" xml:space="preserve">
+    <value>O campo Valor do produto não pode se menor igual a 0</value>
+  </data>
+  <data name="O campo Valor do estoque não pode se menor igual a 0" xml:space="preserve">
+    <value>O campo Valor do estoque não pode se menor igual a 0</value>
+  </data>
+</root>

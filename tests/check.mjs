@@ -26,7 +26,7 @@ for (const [name, port, routes] of [
     ['home', 'loja/carrinho', 'impacto', 'loja/prateleira', 'loja/pedido', 'cadastro/dados-pessoais'],
   ],
 ]) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({ locale: process.env.DEMO_LANGUAGE || 'pt-BR', viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', () => {
     failures++;

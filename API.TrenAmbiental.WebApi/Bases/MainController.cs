@@ -66,11 +66,16 @@ namespace API.TrenAmbiental.WebApi.Bases
 
         protected void NotificarErroModelInvalida(ModelStateDictionary modalState)
         {
-            var erros = ModelState.Values.SelectMany(e => e.Errors);
-            foreach (var erro in erros)
+            foreach (var entry in modalState)
             {
-                var errorMgs = erro.Exception == null ? erro.ErrorMessage : "Valor inválido.";
-                NotificarErro("Erro", errorMgs);
+                if (entry.Value.Errors.Count == 0) continue;
+                var message = entry.Key switch
+                {
+                    "Email" => "O campo Email é obrigatório",
+                    "Senha" => "O campo Senha é obrigatório",
+                    _ => "Valor inválido."
+                };
+                NotificarErro("Erro", message);
             }
         }
 

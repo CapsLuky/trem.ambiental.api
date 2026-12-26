@@ -1,10 +1,12 @@
+using Microsoft.Extensions.Localization;
+using API.TrenAmbiental.DTO;
 using System;
 using System.Threading.Tasks;
 using API.TrenAmbiental.Data.Mysql.Repositories;
 
 namespace API.TrenAmbiental.Domain.Services;
 
-public sealed class ProgramService(ProgramRepository data)
+public sealed class ProgramService(ProgramRepository data, IStringLocalizer<Messages> text)
 {
     public Task<object> Impact(int id) => data.Impact(id);
     public Task<object> Goal(int id) => data.Goal(id);
@@ -14,14 +16,14 @@ public sealed class ProgramService(ProgramRepository data)
     {
         var t = await data.Totals(id);
         return new[] {
-            new Badge("Primeiro passo",t.Visitas,1,"pesagem"),
-            new Badge("Eco iniciante",t.Kg,5,"kg"),
-            new Badge("Eco participante",t.Kg,25,"kg"),
-            new Badge("Eco especialista",t.Kg,50,"kg"),
-            new Badge("Guardião ambiental",t.Kg,100,"kg"),
-            new Badge("Reciclador versátil",t.Tipos,3,"materiais"),
-            new Badge("Participante frequente",t.Meses,3,"meses consecutivos"),
-            new Badge("Primeira recompensa",t.Entregues,1,"pedido entregue")
+            new Badge(text["Primeiro passo"],t.Visitas,1,text["pesagem"]),
+            new Badge(text["Eco iniciante"],t.Kg,5,"kg"),
+            new Badge(text["Eco participante"],t.Kg,25,"kg"),
+            new Badge(text["Eco especialista"],t.Kg,50,"kg"),
+            new Badge(text["Guardião ambiental"],t.Kg,100,"kg"),
+            new Badge(text["Reciclador versátil"],t.Tipos,3,text["materiais"]),
+            new Badge(text["Participante frequente"],t.Meses,3,text["meses consecutivos"]),
+            new Badge(text["Primeira recompensa"],t.Entregues,1,text["pedido entregue"])
         };
     }
     public record Badge(string Nome, decimal Atual, int Alvo, string Unidade);

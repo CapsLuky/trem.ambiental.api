@@ -10,6 +10,8 @@ namespace API.TrenAmbiental.DTO.Entidade.Catalogo
     {
         [Key]
         public int Id { get; private set; }
+        public string NomeEn { get; set; }
+        public string DescricaoEn { get; set; }
         public string Nome { get; private set; }
         public string Descricao { get; private set; }
         public bool Ativo { get; private set; }
@@ -82,6 +84,8 @@ namespace API.TrenAmbiental.DTO.Entidade.Catalogo
         public void AtualizarProduto(ProdutoModel produto)
         {
             Id = produto.Id;
+            NomeEn = produto.NomeEn;
+            DescricaoEn = produto.DescricaoEn;
             Nome = produto.Nome;
             Descricao = produto.Descricao == "" ? null : produto.Descricao;
             Ativo = produto.Ativo;
@@ -101,6 +105,7 @@ namespace API.TrenAmbiental.DTO.Entidade.Catalogo
         {
             return new Produto
             {
+                NomeEn = produtoModel.NomeEn, DescricaoEn = produtoModel.DescricaoEn,
                 Nome = produtoModel.Nome,
                 Descricao = AdicionarDescricao(produtoModel.Descricao),
                 ValorPontos = produtoModel.ValorPontos,

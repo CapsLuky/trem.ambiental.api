@@ -158,12 +158,12 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<bool> InserirReciclavel(ReciclavelModel reciclavel)
         {
-            var sql = @"INSERT INTO Reciclavel (Nome, Ponto, EficienciaEnergetica)
-                         VALUE (@nome, @ponto, @EficienciaEnergetica)";
+            var sql = @"INSERT INTO Reciclavel (Nome, NomeEn, Ponto, EficienciaEnergetica)
+                         VALUE (@nome, @nomeEn, @ponto, @EficienciaEnergetica)";
 
             var linhasAfetadas = await ExecuteAsync(sql, new
             {
-                reciclavel.Nome, reciclavel.Ponto, reciclavel.EficienciaEnergetica
+                reciclavel.Nome, reciclavel.NomeEn, reciclavel.Ponto, reciclavel.EficienciaEnergetica
             });
 
             return linhasAfetadas > 0;
@@ -172,7 +172,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<bool> AtualizarReciclavel(ReciclavelModel reciclavel)
         {
             var sql = @"UPDATE Reciclavel 
-                         SET Nome = @nome,
+                         SET Nome = @nome, NomeEn = @nomeEn,
                              Ponto = @ponto,
                              EficienciaEnergetica = @EficienciaEnergetica,
                              Ativo = @ativo
@@ -194,7 +194,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<List<ReciclavelViewModel>> BuscarReciclavelList()
         {
-            var sql = "SELECT Id, Nome, Ponto, EficienciaEnergetica, Ativo FROM Reciclavel";
+            var sql = "SELECT Id, Nome, NomeEn, Ponto, EficienciaEnergetica, Ativo FROM Reciclavel";
 
             var resposta = await QueryAsync<ReciclavelViewModel>(sql, new { });
             return resposta.ToList();
@@ -202,7 +202,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<ReciclavelViewModel> BuscarReciclavel(int id)
         {
-            var sql = "SELECT Id, Nome, Ponto, EficienciaEnergetica, Ativo FROM Reciclavel WHERE Id = @id";
+            var sql = "SELECT Id, Nome, NomeEn, Ponto, EficienciaEnergetica, Ativo FROM Reciclavel WHERE Id = @id";
             var resposta = await QueryFirstOrDefaultAsync<ReciclavelViewModel>(sql, new { id });
             return resposta;
         }

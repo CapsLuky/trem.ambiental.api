@@ -13,6 +13,7 @@ for (const [name, port, path] of [
   try {
     const page = context.pages()[0];
     const base = 'http://localhost:' + port + '/';
+    await context.addInitScript(lang => localStorage.setItem('trem.language', lang), process.env.DEMO_LANGUAGE === 'en-US' ? 'en' : 'pt-BR');
     await page.goto(base + 'login');
     await page.fill('[name=email]', name + '@example.test');
     await page.fill('[name=senha]', process.env['DEMO_' + name.toUpperCase()]);

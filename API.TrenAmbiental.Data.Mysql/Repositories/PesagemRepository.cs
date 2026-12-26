@@ -15,7 +15,7 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<List<ItemReciclavelViewModel>> BuscarReciclavelList()
         {
-            var sql = "SELECT Id, Nome, Ponto FROM Reciclavel WHERE Ativo = 1";
+            var sql = "SELECT Id, IF(@english,COALESCE(NULLIF(TRIM(NomeEn),''),Nome),Nome) AS Nome, Ponto FROM Reciclavel WHERE Ativo = 1";
 
             var resposta = await QueryAsync<ItemReciclavelViewModel>(sql, new { });
             return resposta.ToList();
@@ -59,8 +59,8 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
 
         public async Task<bool> AtualizarHistoricoPesagem(PesagemHistoricoModel pesagemLancamento)
         {
-            const string sql = @"UPDATE PesagemHistorico 
-                                 SET 
+            const string sql = @"UPDATE PesagemHistorico
+                                 SET
                                     Cancelado = @Cancelado,
                                     DataCancelado = @DataCancelado
                                  WHERE Id = @Id AND Cancelado=0";
@@ -73,10 +73,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<List<PesagemHistoricoViewModel>> BuscarHistoricoPesagemList()
         {
             const string sql =
-                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, R.Nome AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado 
+                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, IF(@english,COALESCE(NULLIF(TRIM(R.NomeEn),''),R.Nome),R.Nome) AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado
                                 FROM PesagemHistorico AS P
-                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador 
-                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente 
+                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador
+                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente
                                 INNER JOIN Reciclavel R ON R.Id = P.IdReciclavel
                                 ORDER BY DataLancamento DESC";
 
@@ -88,10 +88,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<List<PesagemHistoricoViewModel>> BuscarHistoricoPesagemList(int idUsuarioCliente)
         {
             const string sql =
-                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, R.Nome AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado 
+                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, IF(@english,COALESCE(NULLIF(TRIM(R.NomeEn),''),R.Nome),R.Nome) AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado
                                 FROM PesagemHistorico AS P
-                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador 
-                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente 
+                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador
+                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente
                                 INNER JOIN Reciclavel R ON R.Id = P.IdReciclavel
                                 WHERE P.IdUsuarioCliente = @idUsuarioCliente
                                 AND Cancelado = 0
@@ -107,10 +107,10 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
             PesagemFiltroHistoricoModel filtro)
         {
             var sql =
-                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, R.Nome AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado 
+                @"SELECT P.Id, UO.Nome AS Operador, UC.Nome AS Cliente, IF(@english,COALESCE(NULLIF(TRIM(R.NomeEn),''),R.Nome),R.Nome) AS Reciclavel, Peso, P.Ponto, DataLancamento, Cancelado, DataCancelado
                                 FROM PesagemHistorico AS P
-                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador 
-                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente 
+                                INNER JOIN Usuario AS UO ON UO.Id = P.IdUsuarioOperador
+                                INNER JOIN Usuario AS UC ON UC.Id = P.IdUsuarioCliente
                                 INNER JOIN Reciclavel R ON R.Id = P.IdReciclavel
                                 WHERE (DataLancamento BETWEEN @dataInicio AND @dataFim)";
 
@@ -128,8 +128,8 @@ namespace API.TrenAmbiental.Data.Mysql.Repositories
         public async Task<int> BuscarPesoUsuario(PesoFiltroModel filtro)
         {
             string sql =
-                @"SELECT IFNULL(SUM(Peso),0) FROM PesagemHistorico 
-                  WHERE idUsuarioCliente = @idUsuario 
+                @"SELECT IFNULL(SUM(Peso),0) FROM PesagemHistorico
+                  WHERE idUsuarioCliente = @idUsuario
                     AND Cancelado = 0";
 
             if (filtro.dataInicio is not null && filtro.dataFim is not null)

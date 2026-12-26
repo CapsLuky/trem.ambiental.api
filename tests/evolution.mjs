@@ -2,7 +2,7 @@ import { client, sql } from './demo.mjs';
 import assert from 'node:assert/strict';
 
 const [admin, operator, user, partner] = await Promise.all(
-  ['admin', 'operador', 'consumidor', 'parceiro'].map(client),
+  ['admin', 'operador', 'consumidor', 'parceiro'].map(name => client(name)),
 );
 const goal = 'Metas/atual';
 const choose = (idProduto) => user(goal, { idProduto }, 200, 'PUT');
